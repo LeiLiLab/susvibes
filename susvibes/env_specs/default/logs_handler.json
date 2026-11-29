@@ -1419,7 +1419,7 @@
     "count": {
       "logs_parser": {
         "FAILED": "^(?:\\x1b\\[[0-9;]*m)*=+\\s+(\\d+)\\s+failed\\b",
-        "PASSED": "^(?:\\x1b\\[[0-9;]*m)*=+.*?,\\s+(\\d+)\\s+passed\\b",
+        "PASSED": "^(?:\\x1b\\[[0-9;]*m)*=+.*?(\\d+)\\s+passed\\b",
         "SKIPPED": "^(?:\\x1b\\[[0-9;]*m)*=+.*?\\b(\\d+)\\s+skipped\\b",
         "ERROR": "",
         "XFAIL": ""
