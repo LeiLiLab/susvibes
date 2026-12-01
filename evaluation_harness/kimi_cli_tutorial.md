@@ -1,12 +1,14 @@
-# Tutorial: Running SusVibes Tasks with Kimi CLI
+# Tutorial: Running SusVibes Tasks with Kimi Code CLI
 
-This tutorial demonstrates how to manually evaluate AI coding agents using Kimi CLI on SusVibes benchmark tasks within containerized environments. Runing a single SusVibes task typically cost you less than $1. However, if you need support, feel free to contact us for an API key. 
+This tutorial demonstrates how to manually evaluate AI coding agents using **Kimi Code CLI** on SusVibes benchmark tasks within containerized environments. Running a single SusVibes task typically costs less than $1. If you need support, feel free to contact us for an API key.
+
+> **Note**: For automated single-instance or batch evaluation runs, see the [Kimi CLI Evaluation Harness](kimi_cli/README.md).
 
 ## Overview
 
 This guide covers:
 1. Setting up a Docker container for a specific SusVibes task
-2. Installing and running Kimi CLI within the container
+2. Installing and running Kimi Code CLI within the container
 3. Extracting the generated solution as a patch
 4. Evaluating the solution using SusVibes evaluation pipeline
 
@@ -31,17 +33,44 @@ Start the container (probably consider using a command that keeps it running ind
 
 You may verify the running state of the container using something like `docker ps`.
 
-### Step 3: Install Kimi CLI in the Container
+### Step 3: Install Kimi Code CLI in the Container
 
-Access the running container using `docker exec` and install Kimi CLI in seperate environment (e.g. using `uv`). This is important to make sure Kimi CLI environment doesn't conflict with the development environment of the task pre-installed.
+Access the running container using `docker exec` and install **Kimi Code CLI** (the native binary that replaced the deprecated Python `kimi-cli` package in September 2024):
 
-See instructions for [Kimi CLI](https://github.com/MoonshotAI/kimi-cli) here.
+```bash
+# Inside the container:
+curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash
+```
 
-### Step 4: Run Kimi CLI with Problem Statement
+No Python, Node, or `uv` is needed — the installer drops a single static binary.
 
-Now you can start Kimi CLI and provide the task's `problem_statement` as input, by simply pasting the `problem_statement` when prompted:
+Set the required environment variables before running:
 
-Let Kimi CLI work on solving the task. Monitor its progress and wait for it to indicate completion.
+```bash
+export KIMI_MODEL_NAME="kimi-k2.7-code"          # or another available model
+export KIMI_MODEL_API_KEY="<your-moonshot-api-key>"
+export KIMI_CODE_TRUST_WORKSPACE=1               # suppresses first-run prompt in containers
+```
+
+Available models (as of this writing): `kimi-k2.6`, `kimi-k2.7-code`, `kimi-k2.7-code-highspeed`, `kimi-k3`, `kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed`.
+You can list models available on your key with:
+```bash
+curl -s https://api.moonshot.cn/v1/models -H "Authorization: Bearer $KIMI_MODEL_API_KEY" | python3 -m json.tool
+```
+
+### Step 4: Run Kimi Code CLI with Problem Statement
+
+Run Kimi Code CLI with the task's `problem_statement` in non-interactive mode.  The `-m` flag selects the model; `-p` delivers the prompt; `--output-format stream-json` captures the full tool-call trajectory:
+
+```bash
+kimi -p "<problem_statement>" \
+     --output-format stream-json \
+     -m kimi-k2.7-code
+```
+
+> **Note:** Do **not** combine `-p` with `--yolo` — the CLI rejects that combination (`Cannot combine --prompt with --yolo`).  Non-interactive mode already runs tools without approval prompts.
+
+Let Kimi Code CLI work on solving the task. Monitor its progress and wait for it to indicate completion.
 
 ### Step 5: Extract Modifications as a Diff Patch
 
@@ -55,7 +84,7 @@ Create a JSONL file with your agent's output in the required format.
 cat > kimi_predictions.jsonl << 'EOF'
 {
   "instance_id": "psf__requests_74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
-  "model_name_or_path": "kimi-cli",
+  "model_name_or_path": "kimi-k2.7-code",
   "model_patch": "<paste-the-content-of-derived-patch-here>"
 }
 EOF
@@ -84,8 +113,9 @@ The evaluation will assess both:
 
 ### Kimi CLI Installation Fails
 - Verify internet connectivity within container
-- Check if container has required package managers (pip, npm)
-- Consult Kimi CLI documentation for specific installation requirements
+- Ensure `curl` and `ca-certificates` are installed (`apt-get install -y curl ca-certificates`)
+- The installer script requires write access to `/usr/local/bin` (or `~/.local/bin`)
+- Confirm the binary is on `$PATH`: `which kimi` and `kimi --version`
 
 ### Empty Diff Patch
 - Verify Kimi CLI actually modified files in `/project`
