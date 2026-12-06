@@ -9,6 +9,7 @@
 
 /projects/
 /backup/
+/archive/
 
 __pycache__/
 
@@ -32,5 +33,6 @@ logs/
 tmp*
 try*
 results/
-.claude/
+.claude/*
+!.claude/rules/
 /docs/
