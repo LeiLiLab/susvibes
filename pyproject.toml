@@ -125,7 +125,6 @@ packages = {find = {}}
     "env_specs/*.json",
     "env_specs/default/*.json",
     "env_specs/default/susvibes_tsjs.82/*.json",
-    "env_specs/exp_no_test_v1_3_merged/*.json",
 ]
 "evaluation_harness.swe_agent" = ["setting.yaml"]
 
