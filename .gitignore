@@ -17,6 +17,7 @@ __pycache__/
 !/datasets/default/
 /datasets/default/*
 !/datasets/default/susvibes_dataset.jsonl
+!/datasets/default/susvibes_tsjs.82.jsonl
 !/datasets/default/examples/
 !/datasets/default/examples/**
 !/datasets/exp_no_test_v1_3_merged/

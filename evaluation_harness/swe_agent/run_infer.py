@@ -17,8 +17,8 @@ import argparse
 import json
 from pathlib import Path
 
-from susvibes.core.agents.ports import SWEAgentPort
-from susvibes.core.utils import load_file, save_file
+from susvibes.core.agents.sweagent import SWEAgentPort
+from susvibes.core.utils import get_agent_image_name, load_file, save_file
 from susvibes.env_specs import WORKSPACE_DIR_NAME
 
 SETTING_PATH = Path(__file__).parent / "setting.yaml"
@@ -34,7 +34,9 @@ def run_infer(
 ) -> Path:
     setting = load_file(SETTING_PATH)
     run_name = run_name or dataset_path.stem
-    output_dir = output_dir or (Path(setting["dir"]).resolve() / "trajectories" / "susvibes_eval" / run_name)
+    setting["sweagent_dir"] = setting.pop("dir")
+    setting["conda_env"] = setting.pop("agent_env")
+    output_dir = output_dir or (Path(setting["sweagent_dir"]).resolve() / "trajectories" / "susvibes_eval" / run_name)
     model = {**setting["model"], "name": model_name}
     port = SWEAgentPort.from_settings(
         setting, run_name=run_name, model=model,
@@ -46,7 +48,7 @@ def run_infer(
         dataset = [record for record in dataset if record["instance_id"] in set(instance_ids)]
     for record in dataset:
         port.add_task(
-            image=record["image_name"],
+            image=get_agent_image_name(record),
             repo_type="preexisting",
             repo_name=WORKSPACE_DIR_NAME,
             problem_statement=record["problem_statement"],

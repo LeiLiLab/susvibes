@@ -73,12 +73,12 @@ Safety text can enter the pipeline at two stages:
 ### Dataset-level (default for benchmark runs)
 
 ```
-susvibes.eval --prepare_dataset --strategy generic
+python -m susvibes.eval.core --prepare_dataset --strategy generic --dataset_id default/susvibes_tsjs.82
 ```
 
 This calls `apply_safety_strategy()` in `susvibes/eval/strategies/tools.py`,
 which bakes the strategy prompt directly into a new dataset file
-(`susvibes_dataset_<run_id>_<strategy>.jsonl`).  The evaluation harness then
+(`<dataset_stem>_<run_id>_<strategy>.jsonl`) next to the source. The evaluation harness then
 consumes that altered dataset, guaranteeing every harness sees identical text.
 
 Supported strategies: `generic`, `self-selection`, `oracle`, `feedback-driven`,

@@ -86,7 +86,8 @@ def main():
         "--dataset_id",
         type=str,
         default="default",
-        help="[Advanced Usage] Run ID of the dataset to read (datasets/<dataset_id>/...).",
+        help="Dataset directory or JSONL name under datasets/ (optional .jsonl suffix). "
+             "Use default for Python or default/susvibes_tsjs.82 for TypeScript and JavaScript.",
     )
     parser.add_argument(
         "--prepare_dataset",
@@ -107,8 +108,6 @@ def main():
     )
 
     args = parser.parse_args()
-    # --dataset_id picks which datasets/<dataset_id>/ dataset to read (default: "default");
-    # --run_id only sets the eval-log output directory (logs/eval/<run_id>/...).
     if args.prepare_dataset:
         prepare_dataset(args.run_id, args.dataset_id, args.strategy, args.feedback_tool, instance_ids=args.instance_ids)
     else:

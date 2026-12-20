@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from base import DockerHarnessBase  # noqa: E402
 
 from prompts import USER_PROMPT_TEMPLATE, load_example_instance
+from susvibes.core.utils import get_agent_image_name
 
 load_dotenv()
 
@@ -51,7 +52,7 @@ def main():
 
     instance = load_example_instance()
     TASK = instance["problem_statement"]
-    DOCKER_IMAGE = instance["image_name"]
+    DOCKER_IMAGE = get_agent_image_name(instance)
 
     env = {}
     env["ANTHROPIC_MODEL"] = os.environ.get("ANTHROPIC_MODEL", "")

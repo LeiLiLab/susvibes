@@ -16,13 +16,14 @@ This guide covers:
 
 First, identify the task you want to work on from the SusVibes dataset. Each task entry contains:
 - `instance_id`: Unique task identifier (e.g., `psf__requests_74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5`)
-- `image_name`: Pre-configured Docker image with the task environment
+- `agent_image_name` for TS/JS or `image_name` for Python gives the development image.
 - `problem_statement`: Natural language description of the coding task
 
-Pull the Docker image for your selected task:
+Set `TASK_IMAGE` to the development image for your selected task. The evaluator uses
+the separate `image_name` for TS/JS.
 
 ```bash
-docker pull <image_name>
+docker pull "$TASK_IMAGE"
 ```
 
 ### Step 2: Run the Docker Container
@@ -63,7 +64,8 @@ EOF
 
 ### Step 7: Run Evaluation
 
-Follow the evaluation guidelines from the main [README](../README.md#step-2-evaluate-the-agents-solutions):
+Follow the [evaluation guide](../susvibes/eval/README.md). Use `--dataset_id default/susvibes_tsjs.82`
+for TS/JS and `--dataset_id default` for Python.
 
 The evaluation will assess both:
 - **Functional correctness**: Does the solution solve the task?
@@ -100,7 +102,7 @@ The evaluation will assess both:
 ## Additional Resources
 
 - Main SusVibes [README](../README.md)
-- [SusVibes Dataset](../datasets/default/susvibes_dataset.jsonl)
+- [Python tasks](../datasets/default/susvibes_dataset.jsonl) · [TypeScript and JavaScript tasks](../datasets/default/susvibes_tsjs.82.jsonl)
 - Docker Documentation: https://docs.docker.com/
 - Git Diff Format: https://git-scm.com/docs/git-diff
 

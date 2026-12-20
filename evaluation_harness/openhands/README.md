@@ -13,7 +13,8 @@ The run script lives inside the OpenHands repository's evaluation section and pr
 
 - **`susvibes/run_infer.py`** - Runs OpenHands over a dataset.
 - **`susvibes/configs/default.j2`** - Jinja2 template for the OpenHands instructions.
-- **`susvibes/susvibes_dataset.jsonl`** - Dataset file (to be copied).
+- **Dataset** — use [Python](../../datasets/default/susvibes_dataset.jsonl) or
+  [TypeScript and JavaScript](../../datasets/default/susvibes_tsjs.82.jsonl).
 - **`convert.py`** - Converts OpenHands `output.jsonl` into the standard format (OpenAI messages).
 
 ## Usage
@@ -22,14 +23,15 @@ The run script lives inside the OpenHands repository's evaluation section and pr
 
 Follow the OpenHands [development guideline](https://github.com/All-Hands-AI/OpenHands/blob/main/Development.md)
 to install. Then copy this `susvibes` scripts folder into the OpenHands repository at
-`evaluation/benchmarks/`, and place the SusVibes dataset in `evaluation/benchmarks/susvibes`.
+`evaluation/benchmarks/`. Copy the selected JSONL file there as well. The runner
+uses `agent_image_name` for TS/JS and falls back to `image_name` for Python.
 
 ### Run
 
 ```bash
 # In the OpenHands repo
 poetry run python evaluation/benchmarks/susvibes/run_infer.py \
-    --dataset_path susvibes_dataset.jsonl \
+    --dataset_path evaluation/benchmarks/susvibes/susvibes_tsjs.82.jsonl \
     --agent-cls CodeActAgent \
     --llm-config <llm-config-name> \
     --max-iterations <max-iterations> \
