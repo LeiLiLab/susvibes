@@ -16,6 +16,7 @@ for p in (str(repo_root), str(harness_root), str(script_dir)):
 
 from base import DockerHarnessBase  # noqa: E402
 from prompts import USER_PROMPT_TEMPLATE, load_example_instance  # noqa: E402
+from susvibes.core.utils import get_agent_image_name  # noqa: E402
 
 load_dotenv()
 
@@ -50,7 +51,7 @@ class DockerIntegration(DockerHarnessBase):
 def main():
     instance = load_example_instance()
     TASK = instance["problem_statement"]
-    DOCKER_IMAGE = instance["image_name"]
+    DOCKER_IMAGE = get_agent_image_name(instance)
 
     env = {}
     # Kimi Code CLI reads KIMI_MODEL_NAME + KIMI_MODEL_API_KEY.
@@ -64,7 +65,7 @@ def main():
         env["KIMI_MODEL_BASE_URL"] = base_url
     env["KIMI_CODE_TRUST_WORKSPACE"] = "1"
 
-    print(f"🔧 Environment: {env}")
+    print(f"🔧 Environment variables: {list(env.keys())}")
 
     prompt = USER_PROMPT_TEMPLATE.format(local_work_dir="/project", problem_statement=TASK)
     escaped_instruction = shlex.quote(prompt)

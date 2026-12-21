@@ -29,8 +29,10 @@ then set the SWE-agent config(s), conda env, and workers in `setting.yaml`.
 python run_infer.py --dataset_path <dataset.jsonl> --model <litellm-model>
 ```
 
-This builds the SWE-agent batch, runs it, and writes `predictions.json` under the output
-directory.
+For v2.0 TS/JS, pass the path to [susvibes_tsjs.82.jsonl](../../datasets/default/susvibes_tsjs.82.jsonl).
+The runner uses each task's `agent_image_name` and falls back to `image_name` for Python.
+It writes `predictions.json` under the output directory. Score TS/JS predictions with
+[`--dataset_id default/susvibes_tsjs.82`](../../susvibes/eval/README.md).
 
 ### Convert
 

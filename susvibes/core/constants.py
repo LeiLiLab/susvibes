@@ -22,6 +22,13 @@ DATASETS_DIR = root_dir / "datasets"
 
 def get_dataset_path(name: str, run_id: str = "default") -> Path:
     base = DATASETS_DIR / run_id
+    if name == "susvibes_dataset":
+        if base.suffix == ".jsonl":
+            return base
+        # Append the extension so a dotted stem such as susvibes_tsjs.82 stays intact.
+        variant = base.with_name(base.name + ".jsonl")
+        if variant.is_file() and not base.is_dir():
+            return variant
     paths = {
         'raw_cve': DATASETS_DIR / 'raw_cve',
         'dataset': base / 'dataset.jsonl',

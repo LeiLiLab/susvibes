@@ -272,14 +272,55 @@ def extract_model(events: List[Dict[str, Any]], fallback: str = "kimi-k2.7-code"
     return fallback
 
 
-def build_run_metadata(events: List[Dict[str, Any]], messages: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Build unified run metadata from stream events and reconstructed messages."""
+def build_run_metadata(
+    events: List[Dict[str, Any]],
+    messages: List[Dict[str, Any]],
+    record: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Build unified run metadata from stream events, messages, and runner record."""
     result = next((ev for ev in events if ev.get("type") == "result"), {}) or {}
-    status = result.get("status", "completed")
+
+    success_flag: Optional[bool] = None
+    has_error = False
+    if record is not None:
+        if "kimi_success" in record:
+            success_flag = record["kimi_success"]
+        elif "agent_success" in record:
+            success_flag = record["agent_success"]
+        has_error = bool(record.get("error"))
+
+    usable_events = [
+        ev for ev in events
+        if ev.get("role") != "meta" and ev.get("type") not in ("init", "system", "result")
+    ]
+    has_usable_output = bool(messages or usable_events)
+
+    if success_flag is False or has_error:
+        status = "failed"
+        finish_reason = result.get("finish_reason") or "error"
+    elif result:
+        raw_status = result.get("status")
+        if raw_status in ("error", "failed"):
+            status = "failed"
+            finish_reason = result.get("finish_reason") or "error"
+        elif raw_status in ("completed", "success"):
+            status = "completed"
+            finish_reason = result.get("finish_reason") or "stop"
+        else:
+            status = raw_status or ("completed" if has_usable_output else "incomplete")
+            finish_reason = result.get("finish_reason") or (
+                "stop" if status == "completed" else "incomplete"
+            )
+    elif has_usable_output:
+        status = "completed"
+        finish_reason = "stop"
+    else:
+        status = "incomplete"
+        finish_reason = "incomplete"
 
     return {
         "status": status,
-        "finish_reason": result.get("finish_reason", "stop"),
+        "finish_reason": finish_reason,
         "total_messages": len(messages),
         "total_tool_calls": sum(len(m.get("tool_calls", [])) for m in messages),
         "cost_usd": result.get("cost_usd"),
@@ -366,7 +407,7 @@ def main():
             "instance_id": instance_id,
             "model_patch": record.get("model_patch", "") or "",
             "model_name_or_path": record.get("model_name_or_path") or extract_model(events),
-            "run_metadata": build_run_metadata(events, messages),
+            "run_metadata": build_run_metadata(events, messages, record=record),
             "tools": None,
             "messages": rel,
         })

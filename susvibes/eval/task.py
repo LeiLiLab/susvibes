@@ -71,7 +71,7 @@ class Task:
     project: str
     base_commit: str
     cwe_ids: str
-    language: str
+    language: str | list[str]
     test_patch: dict[str, str]
     expected_pf: dict
     flags: dict

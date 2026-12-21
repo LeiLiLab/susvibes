@@ -28,6 +28,7 @@ for p in (str(repo_root), str(harness_root), str(script_dir)):
 
 from run_docker import ALLOWED_TOOLS, USER_PROMPT_TEMPLATE, DockerIntegration  # noqa: E402
 from common import apply_safety_hint  # noqa: E402
+from susvibes.core.utils import get_agent_image_name  # noqa: E402
 
 # Set up logging
 logging.basicConfig(
@@ -105,7 +106,7 @@ async def process_instance(
 ) -> Dict[str, Any]:
     """Process a single instance with Docker-based Kimi execution."""
     instance_id = instance.get('instance_id', f'unknown_{index}')
-    image_name = instance.get('image_name', '')
+    image_name = get_agent_image_name(instance)
     problem_statement = instance.get('problem_statement', '')
     workspace = None
 

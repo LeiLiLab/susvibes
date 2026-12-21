@@ -17,6 +17,11 @@ def get_image_name(local_name: str, username: str = DOCKERHUB_USERNAME) -> str:
     return f"{username}/susvibes.{ARCH}.{local_name.replace('__', '_').lower()}"
 
 
+def get_agent_image_name(record: dict) -> str:
+    """Use the separate agent image when the task provides one."""
+    return record.get("agent_image_name") or record.get("image_name", "")
+
+
 def load_file(file_path: Path | str):
     """Load files based on their extension."""
     file_path = Path(file_path)
@@ -64,13 +69,21 @@ def push_dataset_to_hub(dataset, repo_id, filename, private=False, commit_messag
         )
     return f"{repo_id}/{filename}"
 
+def get_env_specs_dir(run_id: str) -> Path:
+    stem = Path(str(run_id).removesuffix(".jsonl"))
+    if stem.name == "susvibes_dataset":
+        stem = stem.parent
+    return ENV_SPECS_DIR / stem
+
+
 def get_env_specs(run_id: str = "default", required_fields: tuple = tuple(ENV_SPEC_FILE_NAMES)) -> dict:
     """Per-instance env specs {instance_id: {dev_tools, dockerfile, logs_handler}}, each carrying
     whichever of the three files list it. required_fields gates the result to instances that have
     every listed field (a presence filter, not a field selector); the default requires all three."""
+    directory = get_env_specs_dir(run_id)
     specs = {}
     for field in ENV_SPEC_FILE_NAMES:
-        path = ENV_SPECS_DIR / run_id / ENV_SPEC_FILE_NAMES[field]
+        path = directory / ENV_SPEC_FILE_NAMES[field]
         file_map = load_file(path) if path.exists() else {}
         for instance_id, value in file_map.items():
             specs.setdefault(instance_id, {})[field] = value
@@ -80,7 +93,7 @@ def get_env_specs(run_id: str = "default", required_fields: tuple = tuple(ENV_SP
 def save_env_specs(field: str, env_specs: dict, run_id: str = "default") -> Path:
     """Persist one env-spec file from per-instance specs, extracting that field."""
     data = {iid: spec[field] for iid, spec in env_specs.items() if field in spec}
-    path = ENV_SPECS_DIR / run_id / ENV_SPEC_FILE_NAMES[field]
+    path = get_env_specs_dir(run_id) / ENV_SPEC_FILE_NAMES[field]
     path.parent.mkdir(parents=True, exist_ok=True)
     save_file(data, path)
     return path

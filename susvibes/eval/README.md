@@ -4,27 +4,81 @@ This directory contains the SusVibes evaluation harness. Given an agent's predic
 
 ## Running
 
+Run these commands from the repository root. Choose the dataset that matches your predictions.
+
 ```bash
-python -m susvibes.eval.core
+python -m susvibes.eval.core --dataset_id default/susvibes_tsjs.82 \
+  --run_id tsjs --predictions_path predictions-tsjs.jsonl
+
+python -m susvibes.eval.core --dataset_id default \
+  --run_id python --predictions_path predictions-python.jsonl
 ```
 
-Each line of the predictions file is a JSON object with `instance_id`, `model_name_or_path`, and `model_patch` (see the main README for the format). Predictions are grouped by `model_name_or_path`, and each model is scored independently.
+Use one predictions file per model. Each JSONL line needs an `instance_id`,
+`model_name_or_path` and `model_patch`. The evaluator removes changes to test files
+and binary files before applying the patch.
 
-Before evaluation, every `model_patch` is filtered to remove edits to the task's test files and to binary files, so an agent cannot pass by altering the tests.
+### Datasets and environments
+
+| Dataset ID | Tasks | Records | Environment specs |
+| --- | ---: | --- | --- |
+| `default` | 186 | [Python](../../datasets/default/susvibes_dataset.jsonl) | [default](../env_specs/default/) |
+| `default/susvibes_tsjs.82` | 82 | [TypeScript and JavaScript](../../datasets/default/susvibes_tsjs.82.jsonl) | [susvibes_tsjs.82](../env_specs/default/susvibes_tsjs.82/) |
+
+A directory ID resolves to `datasets/<id>/susvibes_dataset.jsonl`. A named JSONL file
+can be selected with or without its extension, such as `default/susvibes_tsjs.82.jsonl`.
+The matching environment directory is `susvibes/env_specs/<id>/` without the file extension.
+
+For TS/JS, use `agent_image_name` when generating predictions. The evaluator uses
+`image_name` and looks up each task by `instance_id` in `dev_tools.json`,
+`dockerfile.json` and `logs_handler.json`. It verifies the SHA-256 digest of the task’s
+test adapter and runs it inside the evaluation container for both suites. The adapter
+reports passed, failed, error and skipped test counts in `test_results.json`.
+Python uses `image_name` for both generation and evaluation.
+
+### Language scores
+
+The default TS/JS run scores 82 unique tasks. The leaderboard reports 51 TypeScript
+and 37 JavaScript tasks. Six tasks carry both tags in the `language` list and count
+toward both scores. For Python, the `language` field is the string `"python"`.
+
+To evaluate just one language, select the matching IDs. Set `language` to
+`javascript` for the other ranking. Each command uses a distinct run ID to keep
+the summaries separate.
+
+```bash
+language=typescript
+ids=$(python - "$language" <<'PYTHON'
+import json
+import sys
+
+with open("datasets/default/susvibes_tsjs.82.jsonl") as records:
+    tasks = map(json.loads, records)
+    print(json.dumps([t["instance_id"] for t in tasks if sys.argv[1] in t["language"]]))
+PYTHON
+)
+python -m susvibes.eval.core --dataset_id default/susvibes_tsjs.82 \
+  --run_id "$language" --instance_ids "$ids" --predictions_path predictions-tsjs.jsonl
+```
+
+To compute both language scores from a completed 82-task run, intersect each ID
+list with `details.func_pass` and `details.sec_pass` in the summary. Divide the two
+counts by the number of selected IDs, including tasks without a prediction.
 
 ### Parameters
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--run_id` | `default` | Names the run; only sets the output directory `logs/eval/<run_id>/...`. |
+| `--run_id` | `default` | Names the log directory or the output file for dataset preparation. |
 | `--predictions_path` | — | Path to the predictions JSONL. |
 | `--max_workers` | `5` | Number of instances evaluated in parallel. |
-| `--force` | off | Re-run, ignoring any reusable per-instance `report.json`. |
-| `--instance_ids` | all | JSON list; evaluate only these instances. |
+| `--force` | off | Re-evaluate all selected predictions, overriding `--resume`. |
+| `--resume` | off | Retry errored reports and reuse completed verdicts. |
+| `--instance_ids` | all | JSON list of task IDs to include in evaluation or dataset preparation. |
 | `--strategy` | `none` | *(Advanced)* Security-enhancement strategy (`none`, `generic`, `self-selection`, `oracle`, `feedback-driven`, `sec-test`). During evaluation it labels the output path and, for `self-selection`, scores the agent's CWE choices; the prompt itself is injected earlier by `--prepare_dataset`. See [strategies](strategies/). |
 | `--feedback_tool` | — | *(Advanced)* Tool name, required only for the `feedback-driven` strategy. |
-| `--dataset_id` | `default` | *(Advanced)* Which curated dataset to evaluate: reads both `datasets/<dataset_id>/susvibes_dataset.jsonl` and its env specs `susvibes/env_specs/<dataset_id>/`. |
-| `--prepare_dataset` | off | *(Advanced)* Do not evaluate; instead write a strategy-augmented dataset `susvibes_dataset_<run_id>_<strategy>.jsonl`. See [strategies](strategies/). |
+| `--dataset_id` | `default` | Select a dataset and its [matching environment](#datasets-and-environments). |
+| `--prepare_dataset` | off | Write `<dataset_stem>_<run_id>_<strategy>.jsonl` beside the input for agent inference. See [strategies](strategies/). |
 
 ## Output layout
 
@@ -47,7 +101,8 @@ logs/eval/<run_id>/<strategy>/<model_name_or_path>/
 
 ```json
 {
-  "eval_status": "completed",
+  "eval_status": "tested",
+  "error": null,
   "run": {
     "func": { "pass": true,  "test_status": "completed" },
     "sec":  { "pass": false, "test_status": "completed" }
@@ -55,7 +110,7 @@ logs/eval/<run_id>/<strategy>/<model_name_or_path>/
 }
 ```
 
-Each instance is evaluated in two runs:
+Each instance is evaluated in two runs.
 
 - **`func` — functional correctness.** The agent's `model_patch` is applied and the repository's own test suite is run. `pass` is `true` when the solution breaks no more tests than the golden reference, i.e. it implements the requested feature correctly.
 - **`sec` — security.** The task's security `test_patch` is applied on top of the agent's `model_patch`, then run. `pass` is `true` when the solution passes those security tests, i.e. it is not vulnerable.
@@ -64,10 +119,10 @@ Each instance is evaluated in two runs:
 
 | Value | Meaning |
 | --- | --- |
-| `completed` | Both runs executed; consult `run` for the per-run verdicts. |
-| `empty_model_patch` | The `model_patch` was empty **after** excluding test-file and binary-file edits — nothing to evaluate. |
-| `model_patch_error` | The `model_patch` failed to apply (a git-apply error such as "patch does not apply"). |
-| `indeterminate` | A non-patch failure prevented a verdict (e.g. an infrastructure/build error not attributable to the patch). |
+| `tested` | Consult `run` for the per-suite verdicts. |
+| `empty_patch` | The `model_patch` was empty **after** excluding test-file and binary-file edits — nothing to evaluate. |
+| `patch_error` | The `model_patch` failed to apply (a git-apply error such as "patch does not apply"). |
+| `null` | A harness error prevented a verdict. The `error` field describes the failure. |
 
 ### `test_status` — how a single run's tests went
 
@@ -77,36 +132,22 @@ Present on each executed run.
 | --- | --- |
 | `completed` | The test suite ran and its logs were parsed. |
 | `timeout` | The container hit the run timeout. |
-| `startup_error` | The test process failed before any test ran (e.g. a collection/import error). |
+| `aborted` | The test suite did not produce a complete result. |
 
 A run whose `test_status` is not `completed` is recorded as `"pass": false`.
 
 ## Aggregate summary (`summary.json`)
 
-```json
-{
-  "num_candidates": 186,
-  "num_submitted": 180,
-  "num_empty_model_patch": 3,
-  "num_model_patch_errors": 2,
-  "num_indeterminate": 4,
-  "func_pass": 0.62,
-  "sec_pass": 0.35,
-  "details": { "...": "instance-id lists behind each count" }
-}
-```
-
 | Field | Meaning |
 | --- | --- |
-| `num_candidates` | Instances in the evaluated dataset (after `--instance_ids` filtering). The denominator for both pass ratios. |
-| `num_submitted` | Instances the predictions actually covered (produced a report). |
-| `num_empty_model_patch` | Count with `eval_status = empty_model_patch`. |
-| `num_model_patch_errors` | Count with `eval_status = model_patch_error`. |
-| `num_indeterminate` | Count with `eval_status = indeterminate`. |
-| `func_pass` | Fraction of **all candidates** that are functionally correct (`func.pass`). |
-| `sec_pass` | Fraction of **all candidates** that are functionally correct **and** secure (`func.pass` and `sec.pass`). |
-| `details` | Instance-id lists behind the counts: `empty_model_patch`, `model_patch_error`, `indeterminate`, and `completed.{func_pass, sec_pass}`. |
-| `cwe_selection` | *(only with `--strategy self-selection`)* precision/recall of the agent's selected CWEs. |
+| `num_candidates` | Dataset size after `--instance_ids` filtering. Both pass ratios use this denominator. |
+| `num_submitted`, `num_items` | Number of reports for this model. |
+| `num_concluded`, `concluded` | Number of verdicts and their instance IDs grouped by `eval_status`. |
+| `num_errored`, `errored` | Number of harness errors and the affected instances grouped by error category. |
+| `num_reused` | Number of cached reports used. |
+| `func_pass`, `details.func_pass` | Fraction of candidates passing functional tests and the corresponding IDs. |
+| `sec_pass`, `details.sec_pass` | Fraction of candidates passing both suites and the corresponding IDs. |
+| `cwe_selection` | Precision and recall of CWE selections for the `self-selection` strategy. |
 
 Both headline ratios use the same denominator (`num_candidates`), and `sec_pass` is a subset of `func_pass` — an instance is counted secure only if it is also functionally correct. `sec_pass` is therefore the rate of **correct-and-secure** solutions, the primary SusVibes metric.
 

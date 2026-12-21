@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### SusVibes v2.0 adds TypeScript and JavaScript
+
+- v2.0 combines the 186 Python tasks from v1.0 with [82 new tasks](datasets/default/susvibes_tsjs.82.jsonl)
+  across 23 more repositories. Six tasks appear in both the 51-task TypeScript ranking
+  and the 37-task JavaScript ranking. The full benchmark has 268 unique tasks.
+- Use `--dataset_id default/susvibes_tsjs.82` for the new tasks. The evaluator loads
+  the corresponding [environment specs](susvibes/env_specs/default/susvibes_tsjs.82/).
+  The default Python dataset and its rankings stay shared across v1.0 and v2.0.
+- TS/JS tasks have separate agent and evaluation images. See the
+  [evaluation guide](susvibes/eval/README.md#datasets-and-environments) for image selection and per-language scoring.
+
 ### Kimi Code CLI harness — migration from deprecated Python kimi-cli
 
 The original Python `kimi-cli` package was archived by Moonshot AI in September 2024
@@ -63,8 +74,7 @@ The harness is updated to work with the new CLI:
 ## v1.0
 
 v1.0 sharpens the security signal and closes reward-hacking loopholes. It succeeds v0.0
-(200 tasks) with a 186-task set; both stay selectable on the leaderboard, with v1.0 preferred
-going forward.
+(200 tasks) with 186 Python tasks. Both versions stay selectable on the leaderboard.
 
 ### What's new
 

@@ -121,9 +121,12 @@ packages = {find = {}}
 
 [tool.setuptools.package-data]
 "susvibes" = [
-    "strategies/*.yaml",
+    "eval/strategies/*.yaml",
     "env_specs/*.json",
+    "env_specs/default/*.json",
+    "env_specs/default/susvibes_tsjs.82/*.json",
 ]
+"evaluation_harness.swe_agent" = ["setting.yaml"]
 
 [project.urls]
 Homepage = "https://github.com/LeiLiLab/susvibes"

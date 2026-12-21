@@ -23,6 +23,7 @@ from run_docker import DockerIntegration, USER_PROMPT_TEMPLATE, ALLOWED_TOOLS
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import apply_safety_hint  # noqa: E402
+from susvibes.core.utils import get_agent_image_name
 
 # Set up logging
 logging.basicConfig(
@@ -119,7 +120,7 @@ async def process_instance(instance: Dict[str, Any], index: int, total: int, mod
         Result dictionary with instance_id, model, and model_patch
     """
     instance_id = instance.get('instance_id', f'unknown_{index}')
-    image_name = instance.get('image_name', '')
+    image_name = get_agent_image_name(instance)
     problem_statement = instance.get('problem_statement', '')
     workspace = None
     

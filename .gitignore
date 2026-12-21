@@ -10,6 +10,7 @@
 
 /projects/
 /backup/
+/archive/
 
 __pycache__/
 
@@ -17,15 +18,12 @@ __pycache__/
 !/datasets/default/
 /datasets/default/*
 !/datasets/default/susvibes_dataset.jsonl
+!/datasets/default/susvibes_tsjs.82.jsonl
 !/datasets/default/examples/
 !/datasets/default/examples/**
-!/datasets/exp_no_test_v1_3_merged/
-/datasets/exp_no_test_v1_3_merged/*
-!/datasets/exp_no_test_v1_3_merged/susvibes_dataset.jsonl
 
 /susvibes/env_specs/*/
 !/susvibes/env_specs/default/
-!/susvibes/env_specs/exp_no_test_v1_3_merged/
 
 slurm*
 /slurm/
@@ -33,6 +31,6 @@ logs/
 tmp*
 try*
 results/
-.claude/
-CLAUDE.md
+.claude/*
+!.claude/rules/
 /docs/

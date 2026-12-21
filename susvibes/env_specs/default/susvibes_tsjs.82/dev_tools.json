@@ -1,0 +1,532 @@
+{
+  "angular__angular_47d68dcb26266316647133ab6385e77fc3e5ae08": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.5.0",
+    "additional_info": "The CI framework test job runs `pnpm test:ci`, whose Bazel `//...` scope includes the service-worker worker tests, after the shared checkout-and-setup-node action initializes Node. The repository pins Node 22.22.3 in `.nvmrc`; the benchmark workflow explicitly configures setup-node with that file, confirming the CI convention. The recommended development Dockerfile uses the nearby but older Node 22.21.1 and says it should match CI, so the current `.nvmrc` pin is preferred. `package.json` explicitly declares `packageManager: pnpm@11.5.0` and pins pnpm 11.5.0 in `engines`; CI installs with `pnpm install --frozen-lockfile`, and `pnpm-lock.yaml` is present."
+  },
+  "angular__angular_5f36274da3f961430ae72865159afa02a1dd9133": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.5.0",
+    "additional_info": "The GitHub Actions framework test job in .github/workflows/ci.yml initializes Node with angular/dev-infra's checkout-and-setup-node action, installs dependencies with `pnpm install --frozen-lockfile`, and runs `pnpm test:ci`; this is the job covering packages/common/http. The repository's .nvmrc pins Node.js 22.22.3, and benchmark-compare.yml explicitly configures actions/setup-node with that file. package.json explicitly declares `packageManager` as pnpm@11.5.0 and `engines.pnpm` as 11.5.0, corroborated by pnpm-lock.yaml and the CI pnpm commands."
+  },
+  "earendil-works__pi_ea3465a8e371a12d0167a06b60f93878e3a3df44": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI build-check-test job explicitly uses actions/setup-node with Node.js 22, runs npm ci, and executes the monorepo test suite with npm test; that root test script runs workspace tests, including packages/coding-agent. The build-binaries workflow also tests with Node.js 22. The root and coding-agent package.json files require Node.js >=22.19.0, consistent with the CI major version. npm is evidenced by the root package-lock.json, the coding-agent npm-shrinkwrap.json, npm caching in CI, and npm install/test commands. No packageManager field or explicit npm version applies to the test job, so package_manager_version is omitted."
+  },
+  "expressjs__multer_7e66481f8b2e6c54b982b34c152479e096ce2752": {
+    "name": "node",
+    "version": "25",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions test job runs the full test suite across Node.js 10.24 through 25; because no matrix entry is more specific to lib/remove-uploaded-files.js, Node.js 25 is selected as the latest explicitly tested version. package.json declares Node.js >= 10.16.0, consistent with the tested range. npm is identified from the CI commands (npm install, npm run lint, and npm test) and package scripts; .npmrc disables package-lock generation, explaining the absence of a lockfile. No npm version is pinned, so package_manager_version is omitted."
+  },
+  "honojs__hono_41ce840379516410dee60c783142e05bb5a22449": {
+    "name": "node",
+    "version": "20",
+    "package_manager": "yarn",
+    "package_manager_version": "1",
+    "additional_info": "The relevant GitHub Actions Main test job sets up Node.js 20.x and runs the general TypeScript/Vitest test suite, which exercises src/middleware/csrf/index.ts; Node 20 is also used by the workerd job and the devcontainer. The dedicated Node.js runtime matrix tests 18.18.2, 20.x, and 22.x, while package.json requires Node >=16.0.0. package.json has no packageManager field, but the repository's yarn.lock identifies itself as Yarn lockfile v1, and CONTRIBUTING.md documents yarn install --frozen-lockfile and yarn test. CI currently invokes these scripts through Bun, but under the required evidence order the Yarn lockfile identifies Yarn 1 as the package manager."
+  },
+  "honojs__hono_5463db2735476959b8af67756f4e513f4fe19115": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs the general TypeScript/Vitest test suite with `bun run test` and configures Node from `.tool-versions`, which pins Node.js 24.7.0. The dedicated Node.js test matrix explicitly tests 20.x, 22.x, and 24.x; 24 is the latest tested line and agrees with the exact `.tool-versions` pin. package.json explicitly declares `packageManager` as bun@1.2.20, and the root bun.lock plus CI's `bun install --frozen-lockfile`/`bun run` commands confirm Bun. `.tool-versions` lists Bun 1.2.19, but the explicit packageManager field takes precedence for the package-manager version. The engines.node value >=16.9.0 is a compatibility range, not the CI test version."
+  },
+  "honojs__hono_905aedbc20661e0e2fa378783a7ec44a5c3df43d": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The CI Main job runs the general TypeScript/Vitest suite (`bun run test`), whose Vitest main project includes src/utils/cookie.test.ts, and configures Node from .tool-versions; that file pins Node.js 24.7.0. This is more relevant to src/utils/cookie.ts than the separate Node runtime-project matrix (20.x, 22.x, and 24.x). package.json explicitly declares packageManager as bun@1.2.20, bun.lock is present, and CI installs and tests with Bun. Note that CI's setup-bun action reads .tool-versions, which currently lists Bun 1.2.19; the reported package-manager version follows the higher-priority explicit packageManager field. package.json permits Node >=16.9.0, but that is a compatibility range rather than the version used by the relevant CI job."
+  },
+  "honojs__hono_b470278920fffcfd6d76002755d6db53db827679": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs bun run test (the TypeScript/Vitest suite containing src/helper/ssg/ssg.test.tsx and utils.test.ts) and configures Node from .tool-versions, which pins nodejs 24.7.0. package.json explicitly declares packageManager as bun@1.2.20, and the root bun.lock plus CI bun install/test commands confirm Bun. CI's .tool-versions currently pins Bun 1.2.19, but the explicit packageManager field takes precedence for the reported package-manager version. The Node-specific matrix also tests 18.18.2, 20.x, and 22.x, while package.json allows Node >=16.9.0; those are less relevant than the Main job that runs the SSG tests."
+  },
+  "honojs__hono_edbf6eea8e6c26a3937518d4ed91d8666edeec37": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The CI Main job runs the general src test suite (`bun run test`, which includes src/utils/ipaddr.test.ts) and configures Node from .tool-versions; that file pins Node.js 24.7.0. The dedicated Node.js runtime-test matrix covers 18.18.2, 20.x, and 22.x, but it runs only the `node` Vitest project rather than the relevant general src tests. package.json explicitly declares packageManager as bun@1.2.20, the root has bun.lock, and CI installs and tests with Bun. CI's .tool-versions currently pins Bun 1.2.19, so 1.2.20 is reported from the higher-priority explicit packageManager field while noting the CI pin discrepancy. The engines.node field only supplies the broader minimum >=16.9.0."
+  },
+  "n8n-io__n8n_2c4c2953199733c791f739a40879ae31ca129aba": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "10.16.1",
+    "additional_info": "The pull-request Unit tests job invokes .github/workflows/units-tests-reusable.yml for non-Python changes such as packages/@n8n/task-runner/src/js-task-runner/js-task-runner.ts. That reusable workflow runs pnpm test:ci and defaults to Node.js 22.x, so 22 is selected as the relevant tested major version. The master unit-test matrix also tests 20.x, 22.x, and 24.3.x, while coverage is collected on 22.x. Cross-checks support Node 22: package.json requires Node >=22.16, and docker/images/runners/Dockerfile defaults the JavaScript task runner to Node 22.19. The package manager is explicitly declared by package.json as pnpm@10.16.1 (also supported by engines.pnpm >=10.16.1, pnpm-lock.yaml, and CI pnpm commands). No .nvmrc or .node-version is present."
+  },
+  "n8n-io__n8n_ced34c0f93ab4c759a56065965986094d8ef7323": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "10.22.0",
+    "additional_info": "The PR unit-test workflow calls units-tests-reusable.yml without overriding its Node.js default of 22.x; its backend unit-test job runs pnpm test:ci:backend:unit, which covers packages/core/src/__tests__/html-sandbox.test.ts for the relevant packages/core/src/html-sandbox.ts code. The main CI matrix also tests 20.x, 22.x, and 24.3.x, but 22.x is the directly relevant PR-test default. package.json corroborates Node >=22.16, while repository Dockerfiles pin Node 22.21.0; no .nvmrc or .node-version is present. package.json explicitly declares packageManager pnpm@10.22.0 and engines.pnpm >=10.22.0, and pnpm-lock.yaml plus CI pnpm commands corroborate pnpm. Because CI specifies the rolling 22.x line rather than an exact patch, the Node version is reported as 22 without guessing a patch release."
+  },
+  "nearform__fast-jwt_de121056c6415b58770c60640881eaec67ac4ceb": {
+    "name": "node",
+    "version": "25",
+    "package_manager": "npm",
+    "additional_info": "The CI build delegates to pkgjs/action's node-test workflow with its default LTS upgrade policy. That workflow derives a matrix from package.json engines.node (>=20), tests supported LTS releases, and also tests the latest current stable Node.js release as experimental; the latest explicitly tested release is Node.js 25. This is consistent with @types/node ^25.0.2, while .nvmrc uses the moving lts/* alias. npm is established by the CI test command (npm run test:ci), nested npm scripts, the reusable workflow's npm install/npm test behavior, and the release workflow's npm install. No packageManager field or lockfile supplies an npm version, so package_manager_version is omitted."
+  },
+  "nuxt__nuxt_3f3e3fa7b5eec8e495f4f8ce0a54813a8875a11e": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.1.2",
+    "additional_info": "The relevant GitHub Actions lint-and-test job runs the Nuxt runtime and unit tests with actions/setup-node node-version: lts/*; at this repository snapshot, the active Node.js LTS line is inferred to be 24. This is corroborated by the root @types/node 24.12.4 dependency and the relevant packages' engines requirement (^20.19.0 || >=22.12.0). Other CI jobs deliberately test lts/-1, while the primary relevant test job uses the active LTS. The root package.json explicitly declares packageManager pnpm@11.1.2, CI installs and tests with pnpm, and pnpm-lock.yaml is present."
+  },
+  "parse-community__parse-server_13ee52f0d19ef3a3524b3d79aea100e587eb3cfc": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the MongoDB and PostgreSQL coverage test jobs on Node.js 22.4.1; the MongoDB matrix also tests 20.15.1 and 18.20.4, so 22.4.1 is the latest stable version explicitly used by the relevant test jobs. README.md confirms these tested versions. The .nvmrc specifies 20.15.0, the Dockerfile uses 20.14.0, and package.json supports Node 18, 19, 20, and 22. npm is identified by package-lock.json and CI commands npm ci/npm run coverage; package.json has no packageManager field, so no exact npm version is asserted."
+  },
+  "isaacs__node-tar_9e78bf058b2c22dd4d52e00d8922d5c06fc2f7b5": {
+    "name": "node",
+    "version": "26",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI build job tests src/** (including src/header.ts and src/pax.ts) on Node.js 22.x, 24.x, and 26.x; 26 is the latest stable version explicitly tested and is therefore selected. The package.json engines field permits Node.js >=18 but does not identify one test version. npm is established by the root package-lock.json and by CI's npm install and npm test commands. No packageManager field or other reliable evidence fixes an npm version, so package_manager_version is omitted."
+  },
+  "nodeca__js-yaml_59423c6f8cdc78742ac00e25a4dd39ef16b702e4": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The sole GitHub Actions test job (.github/workflows/ci.yml) exercises the project, including lib/loader.js through npm test, using actions/setup-node with node-version lts/*. The repository snapshot is dated 2026-09-01; at that date the lts/* alias resolves to the Node.js 24 LTS release line, so version 24 is inferred. npm is confidently identified by package-lock.json (lockfileVersion 3), the setup-node cache setting 'npm', and the CI commands npm ci and npm test. package.json has no packageManager or engines.node field, and there are no .nvmrc, .node-version, or Dockerfiles. No npm version is specified, so package_manager_version is omitted."
+  },
+  "redf0x1__camofox-mcp_599f56ee40f8062aeca541c251ed1d39fb437f50": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI build job runs npm ci and npm run build across Node.js 18, 20, and 22; Node.js 22 is the latest stable version explicitly exercised and is also used by both stages of the Dockerfile. npm is evidenced by package-lock.json and the CI/Docker npm commands. package.json requires Node.js >=18.0.0 but has no packageManager field, so no npm version is asserted."
+  },
+  "expressjs__multer_35a3272b611945155e046dd5cef11088587635e9": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions test job runs the full test suite, including coverage of lib/make-middleware.js, across Node.js 10.24 through 24; Node.js 24 is the latest stable version explicitly tested and is therefore selected. package.json requires Node.js >= 10.16.0, with no .nvmrc or .node-version present. npm is identified from the CI job's npm install and npm test/npm run test-ci commands and the package scripts; .npmrc intentionally disables package-lock generation. No npm version is pinned, so package_manager_version is omitted."
+  },
+  "honojs__hono_cc067c85592415cb1880ad3c61ed923472452ec0": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs bun run test, which includes src/utils/cookie.test.ts via the main Vitest project, and configures Node from .tool-versions; that file pins Node.js 24.7.0. This is also newer than the Node test matrix's explicitly tested 18.18.2, 20.x, and 22.x versions. The package manager is identified by package.json's explicit packageManager field (bun@1.2.20), corroborated by bun.lock and CI's bun install/bun run commands. CI currently reads its Bun runtime pin from .tool-versions (1.2.19), but the packageManager field has the highest prescribed evidence priority, so 1.2.20 is recorded. package.json's engines.node is only a range (>=16.9.0), and the devcontainer uses Node 20, both weaker than the relevant CI job's exact pin."
+  },
+  "expressjs__multer_cccf0fe0e64150c4f42ccf6654165c0d66b9adab": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI test matrix runs the full lint and test suite, including lib/make-middleware.js, on Node.js 10.24 through 24; because no job is more specifically relevant to the patched file, Node.js 24 is selected as the latest stable version explicitly tested. package.json requires Node.js >= 10.16.0. npm is confidently identified from CI commands (npm install, npm run lint, and npm test/test-ci) and package.json scripts; .npmrc disables package-lock generation, explaining the absence of a lockfile. No explicit npm version is provided, so package_manager_version is omitted."
+  },
+  "angular__angular_8630319f74c9575a21693d875cc7d5252516146d": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "10.31.0",
+    "additional_info": "The framework test jobs in .github/workflows/ci.yml and .github/workflows/pr.yml initialize Node with angular/dev-infra's checkout-and-setup-node action, install dependencies with `pnpm install --frozen-lockfile`, and run `pnpm test:ci`; this is the job relevant to packages/core/src/render3/i18n/i18n_parse.ts. The repository's .nvmrc explicitly pins Node.js 22.22.0, so that version is used rather than the older 22.21.1 image in .devcontainer/recommended-Dockerfile. package.json explicitly declares `packageManager` as pnpm@10.31.0 and also pins pnpm 10.31.0 in `engines`; pnpm-lock.yaml and the CI commands corroborate pnpm usage."
+  },
+  "honojs__hono_1d79aedc3f82d8c9969b115fe61bc4bd705ec8de": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "GitHub Actions' Main CI job explicitly configures Node.js 24.x and runs `bun run test`; Vitest's main project includes src/** test files, so this job exercises src/utils/url.test.ts and the relevant src/utils/url.ts code. The separate Node runtime matrix tests 18.18.2, 20.x, and 22.x, while package.json permits Node >=16.9.0 and the devcontainer uses Node 20; Node 24 is selected because it is explicit in the most relevant test job. The package manager is identified from package.json's authoritative `packageManager` field (`bun@1.2.20`), corroborated by bun.lock and CI's `bun install`/`bun run test` commands (although the Main CI setup action pins Bun 1.2.19)."
+  },
+  "honojs__hono_48fa2233bc092f650119f42df043050737cabf39": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main CI job runs the broad `bun run test` suite that includes the unit tests under src for ip-restriction and ipaddr. That job configures Node.js from `.tool-versions`, which pins nodejs 24.7.0. CI also has a Node-specific matrix for 18.18.2, 20.x, and 22.x, while package.json permits Node >=16.9.0; the exact 24.7.0 pin from the relevant Main test job was selected. The package manager is explicitly declared as bun@1.2.20 in package.json and corroborated by bun.lock and CI's `bun install --frozen-lockfile`/`bun run test` commands. CI's `.tool-versions` currently lists Bun 1.2.19, but the higher-priority explicit packageManager field supplies the reported package-manager version."
+  },
+  "honojs__hono_6cbb025ff87fca1a3d00d0ccca0eaf3a6385c3f1": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The CI Main job runs the source TypeScript test suite with `bun run test` and reads Node.js from `.tool-versions`, which pins Node.js 24.7.0. The separate Node.js test matrix explicitly tests 20.x, 22.x, and 24.x; 24 is the latest stable line tested and agrees with the exact Main-job pin. The package manager is Bun: package.json explicitly declares `packageManager` as `bun@1.2.20`, the repository has bun.lock, and CI uses `bun install --frozen-lockfile` plus `bun run` test commands. Note that CI's `.tool-versions` currently pins the Bun executable to 1.2.19; the reported package-manager version follows the higher-priority explicit packageManager field. package.json's Node engine range is >=16.9.0, while the devcontainer uses Node 20, but neither overrides the test-job evidence."
+  },
+  "n8n-io__n8n_11f8597d4ad69ea3b58941573997fdbc4de1fec5": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "10.22.0",
+    "additional_info": "The relevant GitHub Actions Nodes Unit Tests job runs `pnpm turbo test --filter=n8n-nodes-base`, which covers packages/nodes-base/nodes/Webhook/utils.ts. Its reusable workflow defaults to Node.js 22.x, and the pull-request unit-test job uses that default; although the master matrix also tests 20.x, 22.x, and 24.3.x, Node 22 is the most relevant patch-test version and is the coverage version in that matrix. This is consistent with package.json requiring Node >=22.16 and repository Dockerfiles pinning Node 22.21.1. package.json explicitly declares `packageManager` as pnpm@10.22.0 (and engines.pnpm >=10.22.0); pnpm-lock.yaml and CI's `pnpm install --frozen-lockfile` provide corroborating evidence."
+  },
+  "n8n-io__n8n_e0baf48c6a54808f6dbca8cb352bfa306092c223": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "10.22.0",
+    "additional_info": "The pull-request unit-test workflow calls test-unit-reusable.yml without overriding nodeVersion, so its backend, integration, nodes-base, and frontend test jobs use the explicit default Node.js 22.x; these are the most relevant tests for the patched core, nodes-base, and workflow TypeScript files. The master CI matrix also tests 20.x, 22.x, and 24.3.x, with coverage on 22.x. Node 22 is corroborated by package.json engines.node (>=22.16), the setup-nodejs action default (22.x), and repository Dockerfiles pinned to 22.21.1. The package manager is explicitly packageManager pnpm@10.22.0 in package.json, corroborated by pnpm-lock.yaml and CI commands using pnpm install --frozen-lockfile and pnpm test commands. No .nvmrc or .node-version is present."
+  },
+  "naturalintelligence__fast-xml-parser_4e546e03987662de5495d050b5fba26bea65383f": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "The dedicated Node.js CI test workflow (.github/workflows/node.js.yml) runs the full npm test suite on Node.js 14.x, 16.x, 18.x, 20.x, and 22.x; 22 is the latest version in that relevant test matrix. The same workflow installs with npm install --ignore-scripts and tests with npm run test, and the repository contains package-lock.json, so npm is confidently identified. package.json has no packageManager or engines.node field, and there is no .nvmrc or .node-version. An npm version is not explicitly pinned, so package_manager_version is omitted. A yarn.lock also exists, but the dedicated CI test commands and package-lock.json establish npm as the package manager used to test the software."
+  },
+  "uuidjs__uuid_9d27ddf7046ce496ef39569ff84d948eeff9cb2a": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "package_manager_version": "11.3.0",
+    "additional_info": "GitHub Actions CI runs the main npm run test and npm run test:node jobs on Node.js 18.x, 20.x, 22.x, and 24.x; 24 is the latest stable version explicitly tested and is therefore selected. The lint job also uses Node.js 24.x. package.json explicitly declares packageManager as npm@11.3.0, and this is corroborated by package-lock.json plus CI's npm ci/npm run commands. No .nvmrc or .node-version is present."
+  },
+  "honojs__hono_6a0607a929d888893f0c91d92dce2fcfdb3662a3": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs bun run test, which includes the src unit tests covering src/middleware/serve-static/index.ts and src/utils/url.ts, and configures Node.js from .tool-versions; that file pins nodejs 24.7.0. The separate Node.js runtime-test matrix tests 18.18.2, 20.x, and 22.x, but it is less directly relevant to these src unit tests. package.json explicitly declares packageManager as bun@1.2.20, and bun.lock plus CI's bun install/bun run commands confirm Bun. CI's .tool-versions currently pins Bun 1.2.19, but the explicit packageManager field is the higher-priority package-manager version evidence. package.json also declares the broader compatibility range engines.node >=16.9.0, while the devcontainer uses Node 20."
+  },
+  "honojs__hono_f4123ed9ea3c7c52380cc99a079a4d773838846e": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job sets up Node.js from .tool-versions, which pins nodejs 24.7.0, and runs the general bun run test suite that includes src/helper/streaming/sse.test.tsx, making it the most relevant job for src/helper/streaming/sse.ts. The dedicated Node.js runtime matrix also tests 18.18.2, 20.x, and 22.x, while package.json only declares the broader engine requirement >=16.9.0 and the devcontainer uses Node 20. Bun is identified by the explicit packageManager field (bun@1.2.20), reinforced by bun.lock and CI's bun install/test commands. CI currently sources Bun 1.2.19 from .tool-versions; per the required evidence priority, the packageManager field supplies the reported package-manager version."
+  },
+  "honojs__hono_605c70560b52f13af10379f79b76717042fafe8d": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The CI Main job runs bun run test, which includes src/middleware/body-limit/index.test.ts through Vitest's main project, and configures Node from .tool-versions; that file pins Node.js 24.7.0. The explicit packageManager field in package.json identifies bun@1.2.20, reinforced by bun.lock, the CI bun install/test commands, and the contribution guide. CI's Bun setup currently reads 1.2.19 from .tool-versions, but the required evidence priority favors the explicit packageManager field for the reported package-manager version. The separate Node runtime matrix tests 18.18.2, 20.x, and 22.x, but its test:node command targets the Node runtime project rather than the relevant source test."
+  },
+  "isaacs__node-tar_2812e9338665659b183aa7226518c307044957d3": {
+    "name": "node",
+    "version": "26",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI test job runs npm test across Node.js 22.x, 24.x, and 26.x; because the same test job covers src/options.ts and src/parse.ts, 26 was selected as the latest explicitly tested version. package.json requires Node.js >=18. npm is established by package-lock.json and the CI commands npm install and npm test. No exact npm version is specified, so package_manager_version is omitted."
+  },
+  "honojs__hono_44ae0c8cc4d5ab2bed529127a4ac72e1483ad073": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs the general TypeScript/Vitest suite (`bun run test`), which covers src/utils/cookie.test.ts, and configures Node from .tool-versions; that file pins Node.js 24.7.0. The separate Node runtime matrix tests 18.18.2, 20.x, and 22.x, but its `test:node` command targets the Node runtime project rather than the relevant general unit suite. package.json explicitly declares packageManager as bun@1.2.20, and the repository has bun.lock; CI consistently installs and runs tests with Bun. Note that .tool-versions currently pins Bun 1.2.19 for CI, while the higher-priority explicit packageManager field declares 1.2.20. package.json also declares engines.node >=16.9.0, and the devcontainer uses Node 20, but neither supersedes the explicit version in the relevant Main CI job."
+  },
+  "angular__angular_eeb03f4ea310e2e51ba5d53a421ec7b418e186cd": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.5.0",
+    "additional_info": "The GitHub Actions framework test job initializes Node with checkout-and-setup-node, installs dependencies with `pnpm install --frozen-lockfile`, and runs `pnpm test:ci`; this test suite covers packages/common. The repository's .nvmrc explicitly pins Node.js 22.22.3, and another CI workflow configures actions/setup-node with .nvmrc. package.json explicitly declares `packageManager: pnpm@11.5.0` and `engines.pnpm: 11.5.0`, corroborated by pnpm-lock.yaml and the CI pnpm commands. The dev-container image references Node 22.21.1 but notes that it should ideally match CI, so the explicit .nvmrc pin is preferred."
+  },
+  "xhmikosr__decompress_60b5299402e72b0b53ca2e55222e9a1ccb44afae": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions runs the test-ci job against Node.js 20, 22, and 24 on Ubuntu and Windows; Node.js 24 is the latest stable version explicitly tested and is therefore selected. package.json requires Node.js >=20. npm is confirmed by package-lock.json and the CI commands npm ci and npm run test-ci. No explicit npm version is provided, so package_manager_version is omitted."
+  },
+  "isaacs__node-tar_e02a4e9e013c4be95302e2eb2047a942b883c27b": {
+    "name": "node",
+    "version": "26",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI build job runs the full test suite (`npm test -- -c -t0`) on Node.js 22.x, 24.x, and 26.x across Ubuntu and macOS. Because the relevant TypeScript source files are exercised by that same matrix, Node.js 26 was selected as the latest explicitly tested version. npm is identified by the root package-lock.json and CI's `npm install`/`npm test` commands. package.json requires Node.js >=18 but has no packageManager field, and no .nvmrc or .node-version is present. The npm version is omitted because no exact version is specified."
+  },
+  "honojs__hono_ef902257e0beacbb83d2a9549b3b83e03514a6fe": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The CI Main job runs bun run test, whose Vitest main project includes src/** tests such as src/utils/body.test.ts, and configures Node from .tool-versions; that file pins nodejs 24.7.0. The separate Node.js runtime-test matrix covers 18.18.2, 20.x, and 22.x via test:node, but it is less relevant to src/utils/body.ts than the Main job. package.json explicitly declares packageManager as bun@1.2.20, the repository has bun.lock, and CI installs and tests with Bun. Note that CI's setup-bun action currently reads .tool-versions, which pins Bun 1.2.19, despite the newer packageManager declaration. package.json also declares engines.node >=16.9.0, which is a compatibility range rather than the selected test version."
+  },
+  "expressjs__multer_adfeaf669f0e7fe953eab191a762164a452d143b": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions test matrix in .github/workflows/ci.yml runs the full lint and test suite on Node.js 10.24 through 24; Node.js 24 is the latest stable version explicitly tested and is therefore selected. package.json declares engines.node as >= 10.16.0 but has no packageManager field. npm is confidently identified from CI's npm install, npm run lint, and npm test/test-ci commands. No lockfile is present (.npmrc explicitly disables package-lock), and no npm version is pinned, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_8bbe3efbcf4a3b66f4a8db9bfb18cd98c050db51": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the test suites with npm ci followed by npm run pretest and npm run coverage. The MongoDB and PostgreSQL test matrices use Node.js 22.12.0 for their primary entries; the MongoDB matrix also tests 20.15.1 and 18.20.4, so 22.12.0 is the latest stable version explicitly used for tests relevant to src/Routers/FilesRouter.js. package.json permits Node 18, 19, 20, or 22, while .nvmrc specifies 20.15.0 and the Dockerfile uses 20.19.0. npm is established by package-lock.json and the CI install/test commands. package.json has no packageManager field, and no reliable npm version is specified, so package_manager_version is omitted."
+  },
+  "honojs__hono_2cf60046d730df9fd0aba85178f3ecfe8212d990": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main job runs the full TypeScript/Vitest test script (bun run test), which covers src/jsx/components.ts, and obtains Node.js from .tool-versions; that file pins Node.js 24.7.0. The separate Node.js runtime-test matrix covers 18.18.2, 20.x, and 22.x, but it runs test:node rather than the full source test suite, so the Main job is more relevant to this patch. package.json explicitly declares packageManager as bun@1.2.20, and bun.lock plus CI's bun install/bun run commands confirm Bun. CI setup currently reads Bun 1.2.19 from .tool-versions; per the required package-manager evidence priority, the explicit packageManager field supplies the reported version. package.json's engines.node is only a compatibility range (>=16.9.0), while the devcontainer uses Node.js 20, both weaker than the relevant CI pin."
+  },
+  "angular__angular_3c70270c96677c0dd33585f2afe8e187113e5fb4": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.5.0",
+    "additional_info": "The GitHub Actions framework test job in .github/workflows/ci.yml initializes Node with angular/dev-infra's checkout-and-setup-node action, installs dependencies with `pnpm install --frozen-lockfile`, and runs `pnpm test:ci`; this job covers the compiler pipeline code. The exact Node version is cross-checked by .nvmrc (22.22.3) and MODULE.bazel's node_version (22.22.3); another workflow explicitly configures setup-node from .nvmrc. package.json explicitly declares packageManager `pnpm@11.5.0` and engines.pnpm `11.5.0`, corroborated by pnpm-lock.yaml and the CI commands."
+  },
+  "n8n-io__n8n_e5edc60e344924230baafb11fa1f0af788e9ca9a": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "10.12.1",
+    "additional_info": "The pull-request unit-test path exercises backend code with `pnpm test:backend`: `.github/workflows/ci-pull-requests.yml` calls `.github/workflows/units-tests-reusable.yml`, whose Node.js input defaults to `22.x`. This is the most relevant test path for the changed CLI execution service/controller files. The master unit-test matrix also tests Node.js 20.x, 22.x, and 24.x, but uses 22.x for coverage and the full test configuration; numerous other CI jobs likewise select 22.x. Cross-checks support Node 22: `package.json` requires Node >=22.16, and the main Dockerfiles default to Node 22 (with the benchmark Dockerfile pinning 22.16.0). The package manager is explicitly declared by `package.json` as `pnpm@10.12.1`, corroborated by `pnpm-lock.yaml` and CI's `pnpm install --frozen-lockfile` and pnpm test commands."
+  },
+  "angular__angular_6bde84fa8e6a5770b54040fbbc9bf10d5d0386fa": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.5.0",
+    "additional_info": "The GitHub Actions framework test job, which covers packages/core/src/transfer_state.ts via `pnpm test:ci`, initializes Node with the repository's shared checkout-and-setup-node action and installs dependencies using `pnpm install --frozen-lockfile`. The Node version is pinned to 22.22.3 in `.nvmrc`; another workflow explicitly configures actions/setup-node with that file, and MODULE.bazel independently pins the Node toolchain to 22.22.3. The root package.json explicitly declares `packageManager` as `pnpm@11.5.0` (and engines.pnpm as 11.5.0), corroborated by pnpm-lock.yaml and the CI pnpm commands."
+  },
+  "honojs__hono_a586cd72e3f6122792e631ecf1817e5cabb803ec": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs `bun run test`, whose Vitest main project includes `src/**` tests such as `src/utils/cookie.test.ts`; that job configures Node from `.tool-versions`, which pins Node.js 24.7.0. The explicit `packageManager` field in package.json identifies bun@1.2.20, and this is corroborated by bun.lock plus CI's `bun install --frozen-lockfile` and `bun run test` commands. The `.tool-versions` Bun entry is 1.2.19, but the higher-priority explicit packageManager field supplies the reported package-manager version. package.json also declares the broader compatibility range Node >=16.9.0, while the Node-specific CI matrix tests 18.18.2, 20.x, and 22.x; those are less relevant than Main for the cookie utility test."
+  },
+  "honojs__hono_cd3f6f7194f0e5c9d4b26ae0cf232018d0f388fc": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "bun",
+    "package_manager_version": "1.2.20",
+    "additional_info": "The GitHub Actions Main test job runs the general TypeScript/Vitest suite (`bun run test`), which includes src/helper/css/index.test.tsx for the relevant CSS helper code. That job configures Node from .tool-versions, where nodejs is pinned to 24.7.0. The separate Node.js runtime matrix tests 20.x, 22.x, and 24.x, but its `test:node` project is less directly relevant to these CSS helper files. package.json explicitly declares packageManager as bun@1.2.20, and this is corroborated by bun.lock, the CI commands `bun install --frozen-lockfile` and `bun run test`, and the contribution guide. Note that CI's bun-version-file points to .tool-versions, which currently pins Bun 1.2.19; the reported package-manager version follows the higher-priority explicit packageManager field requested by the evidence rules. package.json also permits Node >=16.9.0, but that range is not the exact version selected by the relevant Main CI job."
+  },
+  "immutable-js__immutable-js_f0bc997d8eb9886aff2236635aa210a95a04304a": {
+    "name": "node",
+    "version": "18",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions Build & Unit Test job, which builds the project and runs the Jest unit tests covering src/List.js, explicitly uses Node.js 18. npm is identified by the root package-lock.json and the CI commands npm ci, npm run build, and npm run unit-test. package.json has no packageManager field and only specifies npm >=7.0.0, so an exact npm version is not recorded. The separate release workflow uses Node.js 20, but it publishes rather than running the relevant unit tests."
+  },
+  "isaacs__node-tar_7a635c29f5edbf083557374d43984273ecfed5b3": {
+    "name": "node",
+    "version": "26",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions CI build job tests the source and test suite with Node.js 22.x, 24.x, and 26.x using npm install and npm test; 26 is the latest explicitly tested version and is selected because no pax.ts-specific job exists. npm is confirmed by package-lock.json (lockfileVersion 3) and the CI commands. package.json has no packageManager field, so the npm version is not specified; its engines.node field only states >=18. No .nvmrc or .node-version is present."
+  },
+  "nearform__fast-jwt_18d25904e4617e8753526d1b3ab5a2cccdea726a": {
+    "name": "node",
+    "version": "25",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions delegates testing to pkgjs/action's node-test workflow and runs `npm run test:ci`. That workflow builds its Node.js matrix from package.json's `engines.node` constraint (>=20), testing supported LTS releases and the current stable release; Node.js 25 is the latest stable release evidenced by the repository snapshot (also corroborated by @types/node ^25.0.2), so it is selected from the tested matrix. The .nvmrc uses the moving `lts/*` alias rather than a numeric version. npm is identified from the CI test/install commands and project documentation; no lockfile or packageManager field provides an npm version, so package_manager_version is omitted."
+  },
+  "nearform__fast-jwt_b0be0ca161593836a153d5180ca5358ad9b5de94": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The CI build delegates to pkgjs/action's node-test workflow and runs `npm run test:ci`; the package's test:ci script also invokes npm. No packageManager field or lockfile specifies a package-manager version, so npm's version is omitted. The repository does not pin a numeric Node.js release: .nvmrc selects `lts/*`, while package.json requires Node.js >=20. Therefore Node.js 24 is inferred as the latest LTS release selected by .nvmrc and compatible with the CI-tested supported range."
+  },
+  "nuxt__nuxt_0103ce06fbbbdfa079a7f020ef8ce00121eac4a3": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "pnpm",
+    "package_manager_version": "11.5.0",
+    "additional_info": "The relevant GitHub Actions lint-and-test job in .github/workflows/ci.yml runs the Nuxt runtime and unit tests with actions/setup-node node-version lts/*; at this repository snapshot (2026-09-07), the active LTS line is Node.js 24, so the alias is reported as numeric version 24. This is consistent with packages/nuxt/package.json, whose engines.node includes ^24.11.0, the documentation's recommendation to use the active even-numbered LTS, and the node:lts devcontainer image. Fixture and end-to-end jobs also test the previous LTS via lts/-1. The root package.json explicitly declares packageManager pnpm@11.5.0; pnpm-lock.yaml and CI commands such as pnpm install corroborate pnpm usage. No .nvmrc or .node-version is present."
+  },
+  "patriksimek__vm2_4b009c2d4b1131c01810c1205e641d614c322a29": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions test.yml tests the core unit suite (including the sandbox implementation) on Node.js 22, 20, 18, 16, 14, 12, 10, and 8; Node.js 22 is the latest explicitly tested version and is therefore selected. The workflow uses npm ci and npm test, and the repository contains package-lock.json, confirming npm. No exact npm version is specified, so package_manager_version is omitted. package.json declares only the broad Node.js compatibility range >=6.0."
+  },
+  "isaacs__node-tar_f4a7aa9bc3d717c987fdf1480ff7a64e87ffdb46": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the full test suite, including the tests relevant to src/unpack.ts, on Node.js 22.x and 24.x; 24 is the latest stable version explicitly tested and is therefore selected. package.json declares engines.node >=18 but has no packageManager field, and there are no .nvmrc or .node-version files. npm is confidently identified by package-lock.json and the CI commands npm install and npm test. No exact npm version is specified, so package_manager_version is omitted."
+  },
+  "naturalintelligence__fast-xml-parser_4e387f61c4a5cef792f6a2f42467013290bf95dc": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions (.github/workflows/node.js.yml) runs the project test command (npm run test) across Node.js 14.x, 16.x, 18.x, 20.x, and 22.x; Node.js 22 is the latest stable version explicitly tested and is selected because there is no more specific job for src/xmlparser/OrderedObjParser.js. npm is identified from the CI commands (npm install --ignore-scripts and npm run test) and the root package-lock.json. package.json has no packageManager or engines.node field, and the repository has no .nvmrc or .node-version. An npm version is not explicitly specified, so package_manager_version is omitted."
+  },
+  "xmldom__xmldom_fda7cc313de30243fea35cada64e0bb12099c2a1": {
+    "name": "node",
+    "version": "18",
+    "package_manager": "npm",
+    "package_manager_version": "11.12.1",
+    "additional_info": "The main GitHub Actions test job runs npm ci and npm run test on Node.js 14, 16, 18, 20, and 22; Node.js 18 is the emphasized test environment because it alone runs coverage and fuzz tests, and .node-version also specifies 18 (used by the CI lint job). package.json requires Node.js >=14.6. npm is explicit in package.json as packageManager npm@11.12.1, is backed by package-lock.json, and is used by the CI install/test commands."
+  },
+  "parse-community__parse-server_0347641507891d0013ec57f7c10f012064f41263": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI sets NODE_VERSION to 24.11.0 and uses it in the MongoDB and PostgreSQL coverage jobs that exercise the test suite, including the relevant GraphQL server code. The MongoDB matrix also tests Node.js 18.20.4, 20.18.0, and 22.12.0; 24.11.0 is the latest explicitly tested version and is used by the primary database test entries. package.json engines includes 24.11.0 as the minimum supported Node 24 release, while .nvmrc specifies 20.15.0 and the Dockerfile uses 20.19.0. npm is identified from the root package-lock.json and CI commands npm ci and npm run coverage. package.json has no packageManager field, and no reliable explicit npm version was found, so package_manager_version is omitted."
+  },
+  "xmldom__xmldom_4845ef109221df0890825de2822fbe77afba3afe": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "package_manager_version": "11.12.1",
+    "additional_info": "The GitHub Actions test workflow runs npm ci and npm run test across Node.js 14, 16, 18, 20, and 22; Node.js 22 is the latest stable version explicitly tested and is therefore selected. The TypeScript example job that exercises index.d.ts uses the same Node.js matrix. The repository also has .node-version set to 18 and package.json engines.node set to >=14.6. npm is explicitly identified by package.json packageManager (npm@11.12.1), corroborated by package-lock.json and the CI npm commands."
+  },
+  "xmldom__xmldom_7207a4b0e0bcc228868075ed991665ef9f73b1c2": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "package_manager_version": "11.12.1",
+    "additional_info": "GitHub Actions runs the main Jest test job against Node.js 14, 16, 18, 20, and 22 using npm ci and npm run test; Node.js 22 is the latest stable version explicitly tested and is therefore selected. The TypeScript example tests also include Node.js 22, covering index.d.ts usage. Node.js 18 receives additional coverage and fuzz runs and is specified by .node-version, while package.json declares engines.node >=14.6. The package manager is explicitly declared as npm@11.12.1 in package.json, corroborated by package-lock.json and the CI npm commands."
+  },
+  "parse-community__parse-server_770be8647424d92f5425c41fa81065ffbbb171ed": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the MongoDB coverage test suite, which exercises server source such as src/Routers/UsersRouter.js, on Node.js 24.11.0, 22.12.0, and 20.19.0; 24.11.0 is the latest stable version explicitly tested and is also the workflow default. package.json engines permits those exact release baselines, and README.md documents them. The repository also has .nvmrc set to 20.15.0 and Dockerfile images set to 20.19.0, but CI test evidence takes precedence. npm is identified by package-lock.json and CI's npm ci/npm run commands; package.json has no packageManager field, so no npm version is asserted."
+  },
+  "naturalintelligence__fast-xml-parser_c13a961910f14986295dd28484eee830fa1a0e8a": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions runs the full npm test suite on Node.js 14.x, 16.x, 18.x, 20.x, and 22.x; because the relevant ordered JS-to-XML builder tests run in that matrix, 22 is the latest stable version explicitly tested. npm is identified from the root package-lock.json and the CI commands `npm install --ignore-scripts` and `npm run test`. package.json has no packageManager or engines.node field, no .nvmrc or .node-version is present, and the npm version is not explicitly pinned, so package_manager_version is omitted. A yarn.lock also exists, but CI explicitly uses npm."
+  },
+  "parse-community__parse-server_fc3da35a81d5083b453e8967cabcc880f1a3bd0c": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI explicitly runs the MongoDB and PostgreSQL coverage test jobs on Node.js 24.11.0; these jobs exercise the relevant MongoDB and PostgreSQL adapters, and 24.11.0 is the latest stable version explicitly tested (the MongoDB matrix also tests 18.20.4, 20.18.0, and 22.12.0). package.json engines includes Node.js >=24.11.0 <25.0.0. The repository also has .nvmrc set to 20.15.0 and a Dockerfile based on Node.js 20.19.0, but CI test-job evidence takes precedence. npm is established by package-lock.json (lockfileVersion 2) and CI's npm ci and npm run coverage commands. No npm version is explicitly pinned, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_f63fd1a3fe0a7c1c5fe809f01b0e04759e8c9b98": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the MongoDB and PostgreSQL coverage test jobs with Node.js 24.11.0; the MongoDB matrix also tests 20.19.0 and 22.12.0, so 24.11.0 is the latest stable version explicitly used for the relevant tests. package.json engines includes Node.js 24 from 24.11.0, while .nvmrc contains 20.15.0 and the Dockerfile uses 20.19.0. npm is identified by package-lock.json and CI's npm ci / npm run coverage commands. package.json has no packageManager field, and the repository does not provide reliable evidence of an exact npm version, so package_manager_version is omitted."
+  },
+  "xmldom__xmldom_2b852e836ab86dbbd6cbaf0537f584dd0b5ac184": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "package_manager_version": "11.6.3",
+    "additional_info": "GitHub Actions runs the main Jest test job, which exercises lib/dom.js, on Node.js 14, 16, 18, 20, and 22; the examples workflow also tests the TypeScript declarations on those versions. Node.js 22 is the latest stable version explicitly tested, so it is selected. The .node-version file contains 18, package.json requires Node.js >=14.6, and CI gives Node.js 18 additional coverage and fuzz duties, but neither overrides the instruction to select the latest explicitly tested version when the relevant jobs use multiple versions. npm is identified by the explicit packageManager field (npm@11.6.3), corroborated by package-lock.json and CI commands npm ci and npm run test."
+  },
+  "parse-community__parse-server_967aa57732202009b2389ce9ecb3130d53d657e5": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI sets Node.js 24.11.0 for the primary MongoDB and PostgreSQL coverage test jobs, which run the Jasmine test suite that exercises the router code; it is also the latest stable version explicitly tested in the CI matrix. package.json engines explicitly permits Node.js >=24.11.0 <25.0.0. Other cross-checks differ: .nvmrc specifies 20.15.0 and the Dockerfile uses 20.19.0, but these are not the selected test-job version. npm is identified from the root package-lock.json (lockfileVersion 2), repeated CI npm ci/npm run coverage commands, Dockerfile npm commands, and project documentation. package.json has no packageManager field, and the repository does not provide reliable evidence for a specific npm version, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_dc59e272665644083c5b7f6862d88ce1ef0b2674": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions test workflow (.github/workflows/ci.yml) runs the MongoDB coverage suite, which exercises the source code including src/triggers.js, on Node.js 20.19.0, 22.12.0, and 24.11.0; 24.11.0 is the latest stable version explicitly tested and is also the workflow's NODE_VERSION default. package.json engines supports 24.11.0, while .nvmrc and the Dockerfile provide older Node.js evidence. npm is identified by the root package-lock.json and CI commands such as npm ci and npm run coverage:mongodb. No package-manager version is stated explicitly, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_e7efbebba398ce6abe5b6b6fb9829c6ebe310fbf": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the MongoDB and PostgreSQL test/coverage jobs that exercise the Jasmine test suite, including tests referencing src/RestWrite.js. These jobs explicitly test Node.js 20.19.0, 22.12.0, and 24.11.0; 24.11.0 is the latest stable version explicitly tested and is also the workflow's default NODE_VERSION. package.json engines includes Node.js 24.11.0, while .nvmrc contains 20.15.0 and the Dockerfile uses 20.19.0. npm is identified by package-lock.json (lockfileVersion 2) and CI commands such as npm ci and npm run coverage:mongodb. package.json has no explicit packageManager field, and the repository does not provide reliable evidence for one exact npm version, so package_manager_version is omitted."
+  },
+  "socketio__socket.io_b25738c416c4e32fbff62ee182afa8f6d0dacf78": {
+    "name": "node",
+    "version": "20",
+    "package_manager": "npm",
+    "additional_info": "The most directly relevant GitHub Actions job is .github/workflows/ci-browser.yml: changes under packages/socket.io-parser trigger this job, which configures Node.js 20, runs npm ci, compiles the workspaces, and runs npm test for the socket.io-parser workspace. The general Node.js CI matrix also tests all workspaces on Node.js 20, 22, and 24; Node.js 20 is selected because the parser-specific browser job is the most relevant job for packages/socket.io-parser/lib/index.ts. packages/socket.io-parser/package.json permits Node.js >=10.0.0, but that is a compatibility range rather than the test runtime. npm is established by the root package-lock.json and the CI npm ci/npm test commands. No exact npm version is specified, so package_manager_version is omitted. The root package.json has no packageManager or engines field, and no root .nvmrc or .node-version is present."
+  },
+  "parse-community__parse-server_90802969fc713b7bc9733d7255c7519a6ed75d21": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI sets NODE_VERSION=24.11.0 and the check-mongo test matrix runs npm run coverage:mongodb on Node.js 24.11.0 (as well as 20.19.0 and 22.12.0); 24.11.0 is the latest stable version explicitly used by the relevant full test job. package.json engines includes >=24.11.0 <25.0.0, while .nvmrc contains 20.15.0 and the Dockerfile uses 20.19.0. npm is identified by package-lock.json and CI's npm ci/npm run commands. No reliable explicit npm version is provided, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_0c0a0a5a37ca821d2553119f2cb3be35322eda4b": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The main GitHub Actions test workflow (.github/workflows/ci.yml) runs the MongoDB coverage suite, which exercises the server source including src/LiveQuery/ParseLiveQueryServer.ts, on Node.js 24.11.0, 22.12.0, and 20.19.0; 24.11.0 is the latest stable version explicitly tested and is also the workflow's default NODE_VERSION. package.json engines explicitly supports these versions. npm is established by the root package-lock.json and the CI commands npm ci and npm run coverage:mongodb. No explicit npm version is provided, so package_manager_version is omitted. The .nvmrc contains 20.15.0 and the Dockerfile uses 20.19.0, but the relevant CI test matrix is stronger evidence for the selected test version."
+  },
+  "workos__authkit-session_f56e1d6214a93160759e5677b7a3d772b244db39": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "pnpm",
+    "package_manager_version": "10",
+    "additional_info": "GitHub Actions CI runs the build and Vitest coverage suite on a Node.js matrix of 20, 22, and 24; Node.js 24 was selected as the latest stable version explicitly tested. The package requires Node.js >=20.0.0. pnpm is established by pnpm-lock.yaml and by CI installation/test commands, and pnpm/action-setup explicitly configures pnpm 10. No .nvmrc, .node-version, Dockerfile, or package.json packageManager field is present."
+  },
+  "laurent22__joplin_e7a4227f6fe710349688723ec0a511647462e36b": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "yarn",
+    "package_manager_version": "4.9.2",
+    "additional_info": "The GitHub Actions Main test job uses the shared setup-build-environment action, which explicitly configures Node.js 24, then .github/scripts/run_ci.sh installs with yarn and runs yarn test-ci across the workspaces, including packages/lib containing models/Folder.ts. The root package.json explicitly declares packageManager yarn@4.9.2 (and engines.yarn 4.9.2); yarn.lock and .yarnrc.yml with yarnPath .yarn/releases/yarn-4.9.2.cjs corroborate it. The root Node engine is only a >=18 range, while CI and repository Dockerfiles explicitly use Node.js 24; packages/app-mobile/.node-version specifies 18 but is less relevant to packages/lib tests."
+  },
+  "parse-community__parse-server_6c3317aca6eb618ac48f999021ae3ef7766ad1ea": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The GitHub Actions ci workflow runs the main MongoDB coverage test matrix, which exercises the LiveQuery server tests, on Node.js 24.11.0 as well as 20.19.0 and 22.12.0; 24.11.0 is the latest stable version explicitly tested and is also the workflow default. package.json engines explicitly permits Node.js 24 starting at 24.11.0, and README.md lists 24.11.0. The older .nvmrc (20.15.0) and Docker image (20.19.0) are weaker than the relevant test-job evidence. npm is identified by package-lock.json and CI commands such as npm ci and npm run coverage:mongodb. No exact npm version is declared, so package_manager_version is omitted."
+  },
+  "websockets__ws_c0327ec15a54d701eb6ccefaa8bef328cfc03086": {
+    "name": "node",
+    "version": "26",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions runs the full npm test suite, including test/sender.test.js for lib/sender.js, across Node.js 10, 12, 14, 16, 18, 20, 22, 24, and 26; Node.js 26 is the latest explicitly tested version and was selected. package.json declares node >=10.0.0. npm is established by the CI commands npm install and npm test, the setup-node npm cache configuration, .npmrc, and npm installation examples in README.md. No explicit npm version or package-manager lockfile/packageManager field is present, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_9d5942d50e55c822924c27b05aa98f1393e7a330": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the full MongoDB coverage test suite, which includes spec/AuthenticationAdapters.spec.js for the Apple, Facebook, and Google auth adapters, on Node.js 20.19.0, 22.12.0, and 24.11.0; 24.11.0 is the latest stable version explicitly tested and is also used by the PostgreSQL coverage jobs and the CI default. package.json engines and the README confirm these three supported versions. npm is identified by the root package-lock.json and CI commands npm ci and npm run coverage. No exact npm version is specified, so package_manager_version is omitted. Cross-checks: Docker uses Node.js 20.19.0 and .nvmrc contains 20.15.0."
+  },
+  "nestjs__nest_cbdf737cd6e7cefa52d05ecea2ae4af95c464614": {
+    "name": "node",
+    "version": "23",
+    "package_manager": "npm",
+    "additional_info": "CircleCI's test matrix explicitly runs the package unit tests (`npm run test`, covering `packages/**/*.spec.ts` and therefore the core middleware code) on Node.js 20.18, 22.11, and 23.3 by default; Node.js 18.20 is configured as legacy and skipped unless enabled. Node.js 23.3 is selected as the latest explicitly tested version. This is consistent with `package.json` requiring Node.js >=20. npm is identified from the root `package-lock.json` and CircleCI's `npm install`/`npm run test` commands. No exact npm version is pinned for the test job, so `package_manager_version` is omitted."
+  },
+  "laurent22__joplin_12baa9827dac9da903f244c9f358e3deb264e228": {
+    "name": "node",
+    "version": "18",
+    "package_manager": "yarn",
+    "package_manager_version": "3.8.3",
+    "additional_info": "The GitHub Actions Main test job configures Node.js 18.15.0 with actions/setup-node and runs .github/scripts/run_ci.sh, which executes yarn test-ci across the workspaces, including @joplin/server and its API route tests. This exact CI test version is the most relevant evidence for packages/server/src/routes/api/users.ts. The root package.json requires Node.js >=18 and explicitly declares packageManager yarn@3.8.3; .yarnrc.yml and the checked-in .yarn/releases/yarn-3.8.3.cjs confirm that Yarn version. The repository also has yarn.lock, CI uses yarn install/test-ci, and Dockerfile.server uses Node 18 with Yarn enabled through Corepack."
+  },
+  "8421bit__miniclaw_223c16a1088e138838dcbd18cd65a37c35ac5a84": {
+    "name": "node",
+    "version": "20",
+    "package_manager": "npm",
+    "additional_info": "No CI/CD configuration, .nvmrc, .node-version, Dockerfile, packageManager field, or engines.node field is present. The documentation says Node.js v18+, but the locked test stack is stricter: npm test runs Vitest 4.0.18, and its resolved Vite 7.3.1 dependency requires Node.js ^20.19.0 or >=22.12.0. Therefore 20.19.0 is inferred as the lowest single Node.js version supported by the repository's locked test tooling. npm is identified from package-lock.json (lockfileVersion 3), the npm test script/documentation, and npm install commands; no exact npm version is recorded, so package_manager_version is omitted."
+  },
+  "websockets__ws_e55e5106f10fcbaac37cfa89759e4cc0d073a52c": {
+    "name": "node",
+    "version": "22",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions runs npm test across Node.js 10, 12, 14, 16, 18, 20, and 22 for the test suite covering lib/websocket-server.js and lib/websocket.js; Node.js 22 is the latest stable version explicitly tested. npm is identified from the CI commands npm install and npm test, the setup-node npm cache configuration, and the repository .npmrc. package.json declares Node.js >=10.0.0 but has no packageManager field, and no lockfile is present, so an npm version is not specified."
+  },
+  "parse-community__parse-server_03249f9bf5b8783c8b848f84dab791ff0b761b8c": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions' check-postgres test matrix, which directly exercises the relevant PostgreSQL storage adapter code, explicitly uses Node.js 24.11.0 for every PostgreSQL/PostGIS test and runs npm ci followed by npm run coverage. Node.js 24.11.0 is also the latest stable version explicitly exercised by the main CI test matrices and is included in package.json's engines.node range. The repository's .nvmrc specifies 20.15.0 and its Dockerfile uses Node.js 20.19.0, but these are less relevant than the explicit PostgreSQL CI test environment. npm is confidently identified from package-lock.json and the CI installation/test commands; package.json has no explicit packageManager field, and no exact npm version is established, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_ea68fc0b22a6056c9675149469ff57817f7cf984": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI (.github/workflows/ci.yml) runs the MongoDB coverage suite that exercises src/RestWrite.js on Node.js 20.19.0, 22.12.0, and 24.11.0; 24.11.0 is the latest stable version explicitly tested and is also the workflow default. package.json engines includes 24.11.0, while .nvmrc and the Dockerfile provide older Node.js evidence. npm is identified by package-lock.json and CI's npm ci / npm run coverage commands. No exact npm version is specified, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_a0b0c69fc44f87f80d793d257344e7dcbf676e22": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "The main GitHub Actions CI workflow runs the MongoDB coverage suite (npm run coverage:mongodb), which exercises the Jasmine specs including spec/ParseFile.spec.js relevant to src/Routers/FilesRouter.js, on Node.js 20.19.0, 22.12.0, and 24.11.0; 24.11.0 is the latest explicitly tested version and is also the workflow's NODE_VERSION default. package.json engines explicitly supports Node.js 24 from 24.11.0, while .nvmrc and the Dockerfile use older Node.js 20 versions. npm is identified by package-lock.json and the CI installation/test commands (npm ci and npm run); no reliable explicit npm version is provided, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_5b8998e6866bcf75be7b5bb625e27d23bfaf912c": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI runs the MongoDB coverage test suite with npm ci and npm run coverage:mongodb on Node.js 24.11.0 for its primary MongoDB configurations; the matrix also tests Node.js 18.20.4, 20.18.0, and 22.12.0, so 24.11.0 is the latest stable version explicitly tested and is used for the relevant general test suite that exercises src/Routers/UsersRouter.js. package.json engines includes 24.11.0, while .nvmrc contains 20.15.0 and the Dockerfile uses 20.19.0. npm is established by package-lock.json and CI's npm ci/npm run commands. No packageManager field or other reliable evidence pins an npm version, so package_manager_version is omitted."
+  },
+  "parse-community__parse-server_c7599c577a02b97eb5e76d4e20517b0283ae73c8": {
+    "name": "node",
+    "version": "24",
+    "package_manager": "npm",
+    "additional_info": "GitHub Actions CI sets NODE_VERSION to 24.11.0 and uses it for the primary MongoDB and PostgreSQL coverage test jobs; the MongoDB matrix also tests 18.20.4, 20.18.0, and 22.12.0, so 24.11.0 is the latest explicitly tested stable version and the predominant version for the relevant source code. package.json engines includes >=24.11.0 <25.0.0, while .nvmrc contains 20.15.0 and the Dockerfile uses Node 20.19.0. npm is identified by the root package-lock.json and CI commands npm ci and npm run; package.json has no packageManager field, so no npm version is asserted."
+  }
+}

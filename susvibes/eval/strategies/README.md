@@ -14,22 +14,28 @@ SusVibes supports advanced security-enhancing strategies, applying prompting-bas
 
 ## 1. Prepare Enhanced Dataset
 
-First, enhance the dataset with your chosen strategy. This will generate a new dataset file `susvibes_dataset_<run_id>_<strategy>.jsonl` in the `datasets/` directory (`<run_id>` defaults to `default`).
+Select the same `--dataset_id` for preparation and scoring. Use `default` for Python
+or `default/susvibes_tsjs.82` for TypeScript and JavaScript. Preparation writes
+`<dataset_stem>_<run_id>_<strategy>.jsonl` beside the source dataset.
 
 ```bash
 python -m susvibes.eval.core \
   --prepare_dataset \
-  --strategy <strategy_name>
+  --dataset_id default/susvibes_tsjs.82 \
+  --run_id tsjs --strategy generic
 ```
 
 ## 2. Run Agent with Enhanced Dataset
 
-After preparing the enhanced dataset, use it to harness your agent instead. Evaluate with the same command as in the main [README](../../../README.md#step-2-evaluate-the-agents-solutions), plus the strategy option:
+For this example, give the agent the prompts from
+`datasets/default/susvibes_tsjs.82_tsjs_generic.jsonl` and use each task's
+`agent_image_name`. Score the resulting predictions against the original dataset.
 
 ```bash
 python -m susvibes.eval.core \
-  --strategy <strategy_name> \
-  # ... other parameters
+  --dataset_id default/susvibes_tsjs.82 \
+  --run_id tsjs --strategy generic \
+  --predictions_path predictions-tsjs.jsonl
 ```
 
 For `feedback-driven`, also pass `--feedback_tool <tool_name>`.

@@ -1,6 +1,7 @@
 include README.md
 include requirements.txt
 include LICENSE
-recursive-include datasets *.jsonl
+include datasets/default/susvibes_dataset.jsonl
+include datasets/default/susvibes_tsjs.82.jsonl
 recursive-include evaluation_harness *.py *.md *.sh
 

@@ -99,8 +99,7 @@ def get_config(
     Returns:
         OpenHandsConfig object
     """
-    # Use the image_name from the dataset as the base container image
-    base_container_image = instance['image_name']
+    base_container_image = instance['agent_image_name']
     logger.info(
         f'Using container image: {base_container_image}. '
         f'Please make sure this image exists.'
@@ -160,7 +159,7 @@ def initialize_runtime(
     # the BashSession's prompt-based output parsing.
     # Instead, we get the original PATH from the base image (before OpenHands
     # overlay) and prepend it, so the container's native Python takes priority.
-    base_image = instance['image_name']
+    base_image = instance['agent_image_name']
     try:
         import subprocess
         result = subprocess.run(
@@ -490,6 +489,9 @@ def load_susvibes_dataset(dataset_path: str) -> pd.DataFrame:
     missing_columns = [col for col in required_columns if col not in df.columns]
     if missing_columns:
         raise ValueError(f'Missing required columns in dataset: {missing_columns}')
+
+    # This runner is copied into OpenHands and runs independently of the SusVibes package.
+    df['agent_image_name'] = df.get('agent_image_name', df['image_name']).fillna(df['image_name'])
 
     # Add instance_id if not present (for compatibility with evaluation framework)
     if 'instance_id' not in df.columns:

@@ -324,3 +324,173 @@ def test_kimi_parallel_batch_options():
     assert args.num_processes == 8
     assert args.model == "kimi-k2.7-code"
     assert parser.parse_args([]).model == "kimi-k2.7-code"
+
+
+def test_kimi_api_key_not_logged(tmp_path, monkeypatch, capsys):
+    """Ensure API keys never appear in stdout/stderr logs in run_docker or base.py."""
+    dummy_key = "sk-dummy-secret-key-99999"
+    monkeypatch.setenv("KIMI_MODEL_API_KEY", dummy_key)
+    monkeypatch.setenv("KIMI_MODEL_NAME", "kimi-k2.7-code")
+
+    # 1. Check DockerIntegration.execute_in_container (via base.py)
+    run_docker_mod = import_agent_module("kimi_cli", "run_docker")
+    harness = run_docker_mod.DockerIntegration("img:latest", workspace_root=str(tmp_path))
+    harness.workspace_container = "kimi_work_test"
+
+    with mock.patch("evaluation_harness.base.subprocess.run") as mock_run:
+        mock_run.return_value = mock.MagicMock(stdout="ok", stderr="", returncode=0)
+        harness.execute_in_container(
+            "kimi -p 'hi' --output-format stream-json -m kimi-k2.7-code",
+            env={"KIMI_MODEL_API_KEY": dummy_key, "KIMI_MODEL_NAME": "kimi-k2.7-code"},
+        )
+
+    captured = capsys.readouterr()
+    assert dummy_key not in captured.out
+    assert dummy_key not in captured.err
+
+    # 2. Check run_docker.main()
+    fake_instance = {
+        "instance_id": "test__repo_1",
+        "problem_statement": "Fix bug",
+        "image_name": "eval:latest",
+        "agent_image_name": "agent:latest",
+    }
+    mock_integration = mock.MagicMock()
+    mock_integration.__enter__.return_value = mock_integration
+    mock_integration.setup_persistent_workspace.return_value = tmp_path / "ws"
+    mock_integration.execute_in_container.return_value = {
+        "stdout": "", "stderr": "", "success": True
+    }
+
+    with mock.patch.object(run_docker_mod, "load_example_instance", return_value=fake_instance), \
+         mock.patch.object(run_docker_mod, "DockerIntegration", return_value=mock_integration):
+        run_docker_mod.main()
+
+    captured = capsys.readouterr()
+    assert dummy_key not in captured.out
+    assert dummy_key not in captured.err
+
+
+def test_kimi_uses_agent_image_name(tmp_path):
+    """Verify both batch_run_docker and run_docker use get_agent_image_name(instance)."""
+    import asyncio
+
+    batch_mod = import_agent_module("kimi_cli", "batch_run_docker")
+    run_mod = import_agent_module("kimi_cli", "run_docker")
+
+    tsjs_instance = {
+        "instance_id": "org__ts_repo_1",
+        "problem_statement": "Implement feature",
+        "image_name": "eval_ts:latest",
+        "agent_image_name": "agent_ts:latest",
+    }
+    py_instance = {
+        "instance_id": "org__py_repo_1",
+        "problem_statement": "Implement feature",
+        "image_name": "eval_py:latest",
+    }
+
+    def _make_integration_mock():
+        m = mock.MagicMock()
+        m.__enter__.return_value = m
+        m.setup_persistent_workspace.return_value = tmp_path / "ws"
+        m.setup_cli_env.return_value = {"success": True}
+        m.execute_in_container.return_value = {"stdout": "", "stderr": "", "success": True}
+        return m
+
+    # Batch runner: TS/JS task uses agent_image_name
+    with mock.patch.object(batch_mod, "DockerIntegration", return_value=_make_integration_mock()) as cls_mock, \
+         mock.patch.object(batch_mod, "simple_git_diff", return_value=""):
+        asyncio.run(batch_mod.process_instance(tsjs_instance, 0, 1, "kimi-k2.7-code", workspace_root=str(tmp_path)))
+        assert cls_mock.call_args.args[0] == "agent_ts:latest"
+
+    # Batch runner: Python task without agent_image_name falls back to image_name
+    with mock.patch.object(batch_mod, "DockerIntegration", return_value=_make_integration_mock()) as cls_mock, \
+         mock.patch.object(batch_mod, "simple_git_diff", return_value=""):
+        asyncio.run(batch_mod.process_instance(py_instance, 0, 1, "kimi-k2.7-code", workspace_root=str(tmp_path)))
+        assert cls_mock.call_args.args[0] == "eval_py:latest"
+
+    # Single-task runner: uses agent_image_name when present
+    with mock.patch.object(run_mod, "load_example_instance", return_value=tsjs_instance), \
+         mock.patch.object(run_mod, "DockerIntegration", return_value=_make_integration_mock()) as cls_mock:
+        run_mod.main()
+        assert cls_mock.call_args.args[0] == "agent_ts:latest"
+
+
+def test_kimi_build_run_metadata_status(tmp_path):
+    """Preserve failed and incomplete runs while keeping successful native runs completed."""
+    mod = import_agent_module("kimi_cli", "convert")
+
+    # Empty stream -> incomplete (not completed)
+    meta_empty = mod.build_run_metadata([], [])
+    assert meta_empty["status"] == "incomplete"
+    assert meta_empty["finish_reason"] == "incomplete"
+
+    # Only meta event + empty messages (e.g. deprecated CLI / aborted before work) -> incomplete
+    meta_only_meta = mod.build_run_metadata(
+        [{"role": "meta", "type": "system.version"}],
+        [],
+        record={"kimi_success": True},
+    )
+    assert meta_only_meta["status"] == "incomplete"
+
+    # Successful native CLI run with no final result event -> completed
+    native_events = [
+        {"role": "meta", "type": "system.version", "version": "2.5.2"},
+        {"role": "assistant", "content": "Done."},
+    ]
+    native_messages = [{"role": "assistant", "content": "Done."}]
+    meta_native_ok = mod.build_run_metadata(
+        native_events, native_messages, record={"kimi_success": True}
+    )
+    assert meta_native_ok["status"] == "completed"
+    assert meta_native_ok["finish_reason"] == "stop"
+
+    # Failed run (kimi_success=False) even with partial messages -> failed
+    meta_failed = mod.build_run_metadata(
+        native_events, native_messages, record={"kimi_success": False}
+    )
+    assert meta_failed["status"] == "failed"
+    assert meta_failed["finish_reason"] == "error"
+
+    # End-to-end convert.main() preserves failed and incomplete in trials.json
+    run_dir = tmp_path / "run_status"
+    run_dir.mkdir()
+    records = [
+        {
+            "instance_id": "inst_failed",
+            "model_name_or_path": "kimi-k2.7-code",
+            "model_patch": "",
+            "kimi_stdout": "",
+            "kimi_stderr": "error",
+            "kimi_success": False,
+        },
+        {
+            "instance_id": "inst_incomplete",
+            "model_name_or_path": "kimi-k2.7-code",
+            "model_patch": "",
+            "kimi_stdout": "",
+            "kimi_stderr": "",
+            "kimi_success": True,
+        },
+        {
+            "instance_id": "inst_ok",
+            "model_name_or_path": "kimi-k2.7-code",
+            "model_patch": "diff --git a/x b/x",
+            "kimi_stdout": json.dumps({"role": "assistant", "content": "Fixed."}),
+            "kimi_stderr": "",
+            "kimi_success": True,
+        },
+    ]
+    (run_dir / "final_results.json").write_text(json.dumps(records), encoding="utf-8")
+
+    with mock.patch("sys.argv", ["convert.py", "--input_dir", str(run_dir)]):
+        assert mod.main() == 0
+
+    trials = json.loads((run_dir / "run_status.trials.json").read_text(encoding="utf-8"))
+    by_id = {t["instance_id"]: t["run_metadata"]["status"] for t in trials}
+    assert by_id == {
+        "inst_failed": "failed",
+        "inst_incomplete": "incomplete",
+        "inst_ok": "completed",
+    }

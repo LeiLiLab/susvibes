@@ -17,6 +17,11 @@ The evaluation harness executes Gemini CLI Code on code repositories packaged as
 
 ## Usage
 
+For TS/JS, pass `--jsonl_file ../../datasets/default/susvibes_tsjs.82.jsonl` from this
+directory to the batch runner. It uses `agent_image_name` for TS/JS tasks and
+`image_name` for Python. Use [the matching dataset ID](../../susvibes/eval/README.md#datasets-and-environments)
+when scoring predictions.
+
 ### Single Instance
 
 Run a single evaluation using `run_docker.py`:
