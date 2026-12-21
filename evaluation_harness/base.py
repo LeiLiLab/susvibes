@@ -372,12 +372,10 @@ class DockerHarnessBase:
         start_time = time.time()
 
         full_command = self._env_source_block()
-        print(f"🔧 Environment: {env}")
+        print(f"🔧 Environment variables: {list(env.keys())}")
         if env:
             for key, value in env.items():
                 full_command += f"export {key}={value}\n"
-
-        print(f"🔧 Full command: {full_command}")
 
         full_command += f"{command}"
 
